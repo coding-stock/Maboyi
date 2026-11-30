@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MABOYI FAMILY Property Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F0E6;--side:#252525;--card:#FFFCF5;--btn:#333;--ink:#252525;--mute:#77736B;--line:#E5DED1;--acc:#2F6B55;--red:#B4472F;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:rgba(245,240,230,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+h1,h2,h3,.num{font-family:Manrope,Inter,sans-serif;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:rgba(245,240,230,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand b{display:block;font:800 17px/1.1 Manrope,sans-serif;letter-spacing:.02em}
+.brand span{font-size:12px;color:var(--mute)}
+.hr{display:flex;gap:8px;align-items:center}
+.pill{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-weight:600;font-size:14px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--btn);color:#fff;border:0;font:700 14px Manrope,sans-serif}
+.app{max-width:1060px;margin:0 auto;padding:14px 16px 130px}
+.demo{background:#F8EBCF;border:1px solid #EBD3A0;color:#6B4710;border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.hero{background:linear-gradient(135deg,#2B2B2A,#403E39);color:#fff;border:0;border-radius:22px;padding:20px}
+.hero small,.mute{color:var(--mute)}.hero small{color:#CFC8B8}
+.big{font:800 34px/1.15 Manrope,sans-serif}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:1fr 1fr}
+@media(min-width:700px){.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}}
+.tile{text-align:left;width:100%}
+.tile .num{font-size:20px;font-weight:700;margin-top:2px;display:block}
+.tile small{color:var(--mute);font-size:14px}
+h2{font-size:22px;margin:26px 0 12px}
+.bar{height:10px;border-radius:9px;background:#E9E2D2;overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{font-weight:600}.row .s{font-size:14px;color:var(--mute)}
+.amt{font:700 16px Manrope,sans-serif;white-space:nowrap;text-align:right}
+.chip{display:inline-flex;gap:4px;align-items:center;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid;white-space:nowrap}
+.ok{color:var(--acc);background:#E6F0EA;border-color:#BFD8CB}.amb{color:#8A5A12;background:#F8EBCF;border-color:#EBD3A0}.mut{color:#5F5B54;background:#EEE9DD;border-color:var(--line)}.red{color:var(--red);background:#F6E1DB;border-color:#E8BDB1}
+.prop{padding:0;overflow:hidden}
+.ph{height:120px;background:repeating-linear-gradient(45deg,#E9E2D2,#E9E2D2 12px,#E2DAC7 12px,#E2DAC7 24px);display:flex;align-items:flex-end;padding:10px;color:var(--mute);font-size:12px;position:relative}
+.glass{background:rgba(37,37,37,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;border-radius:12px;padding:6px 12px;font:700 17px Manrope,sans-serif}
+.prop .in{padding:12px 16px 14px}
+.btn{background:var(--btn);color:#fff;border:0;border-radius:12px;padding:10px 16px;font-weight:600;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+details.d{margin-bottom:12px}
+details.d summary{list-style:none;cursor:pointer}
+details.d summary::-webkit-details-marker{display:none}
+#nav{position:fixed;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9;display:flex;background:rgba(37,37,37,.8);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:24px;padding:6px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+#nav button{flex:1;background:none;border:0;color:#CFC8B8;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;padding:8px 2px;border-radius:18px}
+#nav button.on{background:rgba(255,255,255,.14);color:#fff}
+#nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fab{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#ov{position:fixed;inset:0;background:rgba(20,20,20,.45);z-index:20;display:none;align-items:flex-end;justify-content:center}
+#ov.on{display:flex}
+#sh{background:rgba(255,252,245,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}
+#sh label{display:block;font-weight:600;font-size:14px;margin:12px 0}
+#sh input{display:block;width:100%;margin-top:4px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit}
+.opt{display:block;width:100%;text-align:left;padding:14px;margin-top:8px;border:1px solid var(--line);border-radius:14px;background:#fff;font-weight:600}
+.seg{display:flex;gap:8px;margin-top:8px}.seg button{flex:1;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:600}.seg button.on{background:var(--btn);color:#fff}
+#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 16px;border-radius:12px;z-index:30;display:none;font-weight:600;max-width:90%}
+@media(min-width:900px){
+ #nav{left:0;right:auto;top:0;bottom:0;width:230px;border-radius:0;flex-direction:column;justify-content:flex-start;gap:4px;padding:90px 14px;background:var(--side);backdrop-filter:none}
+ #nav button{flex:none;flex-direction:row;gap:12px;font-size:16px;padding:12px 14px;justify-content:flex-start;border-radius:12px}
+ header,.app{margin-left:230px}.app{max-width:1000px;padding-bottom:60px}
+ .fab{bottom:28px}
+ .brandside{display:block}
+}
+.brandside{display:none;position:fixed;left:24px;top:24px;z-index:10;color:#fff;font:800 18px Manrope,sans-serif}
+@media(min-width:900px){.brandside{display:block}header .brand{display:none}}
+</style>
+</head>
+<body>
+<div class="brandside">MABOYI FAMILY</div>
+<header><div class="brand"><b>MABOYI FAMILY</b><span id="sub"></span></div><div class="hr"><button class="pill" id="lg" onclick="setLang()"></button><button class="av" onclick="menu()" aria-label="Menu" id="avb">ME</button></div></header>
+<main class="app"><div class="demo" id="demo"></div><div id="main"></div></main>
+<nav id="nav"></nav>
+<div id="fab"></div>
+<div id="ov" onclick="if(event.target===this)closeSh()"><div id="sh"></div></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('en-US')+' RWF';
+const fd=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const N=['Saadi','Amuran','Farida','Ndemeye','Abdul','Anura','Muhammad','Azah','Dadine','Dani','Papina','Afuwa','Seleman','John','Sharmillah','Sulaiman','Ali'];
+const ME=4,OPEN=2000000;
+const T={en:{overview:'Overview',money:'Money',expenses:'Expenses',history:'History',sub:'Property Management',demo:'Demo with dummy data. None of these figures are real.',share:'My share',received:'Received so far',waiting:'Waiting for you',bank:'Bank balance',reserved:'Reserved',free:'Not reserved',rent:'Rent received',spent:'Expenses',dist:'Distributed',res:'Reserves',recent:'Recent activity',props:'Properties',tenant:'Tenant',last:'Last payment',next:'Next expected',paid:'Paid',late:'Late',pend:'Not sent',sent:'Sent by management · Awaiting confirmation',conf:'Received and confirmed',confirm:'I received it',manage:'Manage',rec_rent:'Record rent',rec_exp:'Record expense',man_res:'Manage reserves',new_dist:'Create distribution',reports:'View reports',demoOnly:'Not built in this demo yet.',total:'Total amount (RWF)',date:'Date',desc:'Description (optional)',each:'Each of 17 receives',create:'Confirm distribution',cancel:'Cancel',all:'See all',rents:'Rent records',dists:'Distributions',resh:'Reserve history',of:'of',sentN:'sent',confN:'confirmed',toPay:'Still to pay',markSent:'Mark sent',undo:'Undo',lang:'Language',role:'Demo view',ben:'Beneficiary',mgt:'Management',warn:'More than the unreserved funds available.',made:'Distribution created.',okc:'Thank you, receipt confirmed.',pendingPay:'Pending payments',cat:'Category',late2:'Not received yet'},
+rw:{overview:'Incamake',money:'Amafaranga',expenses:'Ibyakoreshejwe',history:'Amateka',sub:'Imicungire y’Imitungo',demo:'Ni ikigeragezo gifite amakuru y’agateganyo. Imibare ntabwo ari impamo.',share:'Umugabane wanjye',received:'Maze kubona',waiting:'Agutegereje',bank:'Amafaranga ari kuri konti',reserved:'Ubwizigame',free:'Atari ubwizigame',rent:'Ubukode bwakiriwe',spent:'Ibyakoreshejwe',dist:'Yagabanyijwe',res:'Ubwizigame',recent:'Ibyakozwe vuba',props:'Inyubako',tenant:'Umukode',last:'Ubwishyu bwa nyuma',next:'Ubuzakurikira',paid:'Yishyuwe',late:'Yatinze',pend:'Ntiyoherejwe',sent:'Yoherejwe n’ubuyobozi · Itegereje kwemezwa',conf:'Yabonetse kandi yemejwe',confirm:'Nayabonye',manage:'Gucunga',rec_rent:'Andika ubukode',rec_exp:'Andika igikorwa cyatwaye amafaranga',man_res:'Gucunga ubwizigame',new_dist:'Gabanya amafaranga',reports:'Raporo',demoOnly:'Ntikirakorwa muri iki kigeragezo.',total:'Amafaranga yose (RWF)',date:'Itariki',desc:'Ibisobanuro (si ngombwa)',each:'Buri wese muri 17 ahabwa',create:'Emeza igabana',cancel:'Reka',all:'Reba byose',rents:'Ubukode bwakiriwe',dists:'Igabana',resh:'Amateka y’ubwizigame',of:'muri',sentN:'yoherejwe',confN:'yemejwe',toPay:'Asigaye kwishyurwa',markSent:'Yoherejwe',undo:'Subiza inyuma',lang:'Ururimi',role:'Uko urebwa mu kigeragezo',ben:'Umugenerwabikorwa',mgt:'Ubuyobozi',warn:'Arenze amafaranga adashyizwe mu bwizigame.',made:'Igabana ryakozwe.',okc:'Murakoze, byemejwe.',pendingPay:'Ayo gutegereza kwishyurwa',cat:'Ubwoko',late2:'Ntiyakiriwe'}};
+let lang='en',role='ben',view='overview';
+const t=k=>T[lang][k]||T.en[k]||k;
+const props=[{n:'Kimironko',te:'St. Gabriel School',a:6500000,f:{en:'Every trimester',rw:'Buri gihembwe'},last:'2026-09-09',next:'2027-01-10',s:'ok'},{n:'Downtown',te:'Kigali Leading',a:4500000,f:{en:'Every trimester',rw:'Buri gihembwe'},last:'2026-05-18',next:'2026-09-15',s:'red'},{n:'MTN Tower',te:'MTN',a:7000000,f:{en:'Once a year',rw:'Rimwe mu mwaka'},last:'2026-02-03',next:'2027-02-01',s:'ok'}];
+const rents=[['2026-01-12','Kimironko',6500000,'Trimester 1'],['2026-01-20','Downtown',4500000,'Trimester 1'],['2026-02-03','MTN Tower',7000000,'Annual'],['2026-05-10','Kimironko',6500000,'Trimester 2'],['2026-05-18','Downtown',4500000,'Trimester 2'],['2026-09-09','Kimironko',6500000,'Trimester 3']];
+const exps=[['2026-02-14','Kimironko',1200000,'Property tax','Annual property tax'],['2026-04-08','MTN Tower',800000,'Legal','Lease registration fees'],['2026-06-20','Downtown',2350000,'Repairs','Roof repair'],['2026-08-12','Kimironko',1450000,'Renovation','Classroom painting'],['2026-10-05','MTN Tower',600000,'Maintenance','Elevator service']];
+const resH=[['2026-01-15',3000000,'Starting emergency fund'],['2026-06-20',5000000,'Buffer for roof and building works']];
+const mk=(id,date,total,desc,s,c)=>({id,date,total,desc,per:total/17,sent:N.map((_,i)=>i<s),conf:N.map((_,i)=>i<c)});
+const ds=[mk(1,'2026-03-05',8500000,'First distribution',17,17),mk(2,'2026-07-01',10200000,'Mid-year distribution',17,15),mk(3,'2026-11-25',3400000,'November distribution',9,3)];
+const sc=d=>d.sent.filter(Boolean).length,cc=d=>d.conf.filter(Boolean).length;
+const sentTotal=()=>ds.reduce((a,d)=>a+d.per*sc(d),0);
+const pending=()=>ds.reduce((a,d)=>a+d.per*(17-sc(d)),0);
+const sum=a=>a.reduce((x,r)=>x+r[2],0);
+const reserve=()=>resH[resH.length-1][1];
+const bank=()=>OPEN+sum(rents)-sum(exps)-sentTotal();
+const chip=(c,x)=>`<span class="chip ${c}">${{ok:'✓',amb:'◔',mut:'○',red:'!'}[c]} ${x}</span>`;
+const ic={overview:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',money:'M3 7h18v12H3zM3 10h18M16 15h2',expenses:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',history:'M12 7v5l3 2M3 12a9 9 0 1 0 3-6.7M3 4v4h4'};
+function status(d,i){return !d.sent[i]?chip('mut',t('pend')):!d.conf[i]?chip('amb',t('sent')):chip('ok',t('conf'))}
+function events(){const e=[];rents.forEach(r=>e.push([r[0],`${t('rent')} · ${r[1]}`,r[3],r[2],'in']));exps.forEach(x=>e.push([x[0],`${t('spent')} · ${x[1]}`,x[4],-x[2],'out']));ds.forEach(d=>e.push([d.date,`${t('dists')} · ${d.desc}`,`17 × ${fmt(d.per)}`,-d.total,'dist']));resH.forEach(r=>e.push([r[0],`${t('res')}`,r[2],r[1],'res']));return e.sort((a,b)=>b[0].localeCompare(a[0]))}
+const evRow=e=>`<div class="row"><div><div class="t">${e[1]}</div><div class="s">${fd(e[0])} · ${e[2]}</div></div><div class="amt" style="color:${e[4]==='in'?'var(--acc)':'inherit'}">${e[4]==='in'?'+':e[4]==='res'?'':'−'}${fmt(Math.abs(e[3]))}</div></div>`;
+function checklist(di){const d=ds[di],mg=role==='mgt';return `<div class="mute" style="font-size:14px;margin:8px 0">${sc(d)} ${t('of')} 17 ${t('sentN')} · ${cc(d)} ${t('confN')} · ${t('toPay')}: ${fmt(d.per*(17-sc(d)))}</div>`+N.map((n,i)=>`<div class="row"><div><div class="t">${n}</div><div class="s">${fmt(d.per)}</div></div><div style="text-align:right;display:grid;gap:6px;justify-items:end">${status(d,i)}${mg&&!d.conf[i]?`<button class="btn ghost sm" onclick="tg(${di},${i})">${d.sent[i]?t('undo'):t('markSent')}</button>`:''}${!mg&&i===ME&&d.sent[i]&&!d.conf[i]?`<button class="btn sm" onclick="cf(${di})">${t('confirm')}</button>`:''}</div></div>`).join('')}
+const V={
+overview(){const rec=ds.reduce((a,d)=>a+(d.sent[ME]?d.per:0),0),wait=ds.reduce((a,d)=>a+(d.sent[ME]&&!d.conf[ME]?d.per:0),0),b=bank(),r=reserve();
+return `<div class="hero"><small>${t('share')}</small><div class="big">${fmt(rec)}</div><small>${t('received')}${wait?` · ${fmt(wait)} ${t('waiting').toLowerCase()}`:''}</small></div>
+<div class="card" style="margin-top:12px"><small class="mute">${t('bank')}</small><div class="big">${fmt(b)}</div><div class="bar"><i style="width:${Math.min(100,r/b*100)}%"></i></div><div class="mute" style="font-size:14px">${t('reserved')}: ${fmt(r)} · ${t('free')}: ${fmt(b-r)}</div></div>
+<div class="grid g2 g4" style="margin-top:12px">${[['rent','money',sum(rents)],['spent','expenses',sum(exps)],['dist','money',sentTotal()],['res','money',r]].map(x=>`<button class="card tile" onclick="go('${x[1]}')"><small>${t(x[0])}</small><span class="num">${fmt(x[2])}</span></button>`).join('')}</div>
+<h2>${t('recent')}</h2><div class="card">${events().slice(0,5).map(evRow).join('')}<button class="btn ghost sm" style="margin-top:10px" onclick="go('history')">${t('all')}</button></div>
+<h2>${t('props')}</h2><div class="grid g3">${props.map(p=>`<div class="card prop"><div class="ph"><span>Image placeholder</span><div class="glass" style="position:absolute;left:10px;bottom:10px">${p.n}</div></div><div class="in"><div class="t">${p.te}</div><div class="s mute">${fmt(p.a)} · ${p.f[lang]}</div><div style="margin:8px 0">${p.s==='ok'?chip('ok',t('paid')):chip('red',t('late'))}</div><div class="s mute" style="font-size:14px">${t('last')}: ${fd(p.last)}<br>${t('next')}: ${fd(p.next)}</div></div></div>`).join('')}</div>`},
+money(){return `<h2 style="margin-top:6px">${t('dists')}</h2><div class="card" style="margin-bottom:12px"><div class="row"><span>${t('pendingPay')}</span><span class="amt">${fmt(pending())}</span></div></div>`+ds.slice().reverse().map(d=>{const di=ds.indexOf(d);return `<details class="d card" ${di===2?'open':''}><summary><div class="row" style="border:0;padding:0"><div><div class="t">${d.desc}</div><div class="s">${fd(d.date)} · ${fmt(d.total)} · ${fmt(d.per)} ${lang==='en'?'each':''}</div></div><div>${cc(d)===17?chip('ok','17/17'):chip('amb',sc(d)+'/17')}</div></div></summary>${checklist(di)}</details>`}).join('')+`<h2>${t('rents')}</h2><div class="card">${rents.slice().reverse().map(r=>evRow([r[0],r[1],r[3],r[2],'in'])).join('')}<div class="row"><div><div class="t">Downtown</div><div class="s">Trimester 3</div></div>${chip('red',t('late2'))}</div></div><h2>${t('resh')}</h2><div class="card">${resH.slice().reverse().map(r=>evRow([r[0],t('res'),r[2],r[1],'res'])).join('')}</div>`},
+expenses(){return `<div class="card" style="margin-top:6px"><small class="mute">${t('spent')}</small><div class="big">${fmt(sum(exps))}</div></div><div class="card" style="margin-top:12px">${exps.slice().reverse().map(x=>`<div class="row"><div><div class="t">${x[4]}</div><div class="s">${fd(x[0])} · ${x[1]} · ${x[3]}</div></div><div class="amt">${fmt(x[2])}</div></div>`).join('')}</div>`},
+history(){return `<div class="card" style="margin-top:6px">${events().map(evRow).join('')}</div>`}};
+function render(){$('#nav').innerHTML=['overview','money','expenses','history'].map(v=>`<button class="${v===view?'on':''}" onclick="go('${v}')"><svg viewBox="0 0 24 24"><path d="${ic[v]}"/></svg><span>${t(v)}</span></button>`).join('');
+$('#sub').textContent=t('sub');$('#demo').textContent=t('demo');$('#lg').textContent=lang==='en'?'EN · RW':'RW · EN';$('#avb').textContent=role==='mgt'?'AD':'ME';
+$('#fab').innerHTML=role==='mgt'?`<button class="btn fab" onclick="mgmt()">＋ ${t('manage')}</button>`:'';
+$('#main').innerHTML=V[view]();document.documentElement.lang=lang}
+function go(v){view=v;render();scrollTo(0,0)}
+function setLang(){lang=lang==='en'?'rw':'en';render()}
+function sh(h){$('#sh').innerHTML=h;$('#ov').classList.add('on')}
+function closeSh(){$('#ov').classList.remove('on')}
+function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>e.style.display='none',2600)}
+function menu(){sh(`<h3>${t('lang')}</h3><div class="seg"><button class="${lang==='en'?'on':''}" onclick="lang='en';render();menu()">English</button><button class="${lang==='rw'?'on':''}" onclick="lang='rw';render();menu()">Kinyarwanda</button></div><h3 style="margin-top:20px">${t('role')}</h3><div class="seg"><button class="${role==='ben'?'on':''}" onclick="role='ben';render();menu()">${t('ben')}</button><button class="${role==='mgt'?'on':''}" onclick="role='mgt';render();menu()">${t('mgt')}</button></div><button class="btn" style="width:100%;margin-top:20px" onclick="closeSh()">OK</button>`)}
+function mgmt(){sh(`<h3>${t('manage')}</h3>`+['rec_rent','rec_exp','man_res','reports'].map(k=>`<button class="opt" onclick="closeSh();toast(t('demoOnly'))">${t(k)}</button>`).join('')+`<button class="opt" style="background:var(--btn);color:#fff" onclick="newDist()">${t('new_dist')}</button>`)}
+function newDist(){sh(`<h3>${t('new_dist')}</h3><label>${t('total')}<input id="da" type="number" inputmode="numeric" placeholder="3400000" oninput="pv()"></label><label>${t('date')}<input id="dd" type="date" value="2026-11-30"></label><label>${t('desc')}<input id="dx"></label><div class="card" id="pv" style="margin-bottom:14px">—</div><div class="seg"><button onclick="closeSh()">${t('cancel')}</button><button class="on" onclick="mkDist()">${t('create')}</button></div>`)}
+function pv(){const a=+$('#da').value||0,f=bank()-reserve()-pending();$('#pv').innerHTML=a?`<b>${t('each')}: ${fmt(a/17)}</b>${a>f?`<div style="color:var(--red);margin-top:6px">${chip('red',t('warn'))}</div>`:''}`:'—'}
+function mkDist(){const a=+$('#da').value;if(!a)return;ds.push(mk(ds.length+1,$('#dd').value||'2026-11-30',a,$('#dx').value||t('new_dist'),0,0));closeSh();view='money';render();toast(t('made'))}
+function tg(di,i){ds[di].sent[i]=!ds[di].sent[i];render()}
+function cf(di){ds[di].conf[ME]=true;render();toast(t('okc'))}
+render();
+</script>
+</body>
+</html>
