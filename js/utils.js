@@ -11,6 +11,15 @@ const formatDate = d =>
 // Translate a key (falls back to English, then to the key itself)
 const t = key => TRANSLATIONS[lang][key] || TRANSLATIONS.en[key] || key;
 
+// ---------- Passwords ----------
+// Easy-to-read random password (no 0/O/1/l/I), for the "Reset a password" form
+function randomPassword(length = 8) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+  const bytes = new Uint32Array(length);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, b => chars[b % chars.length]).join('');
+}
+
 // ---------- Dates ----------
 const pad = n => String(n).padStart(2, '0');
 const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -166,8 +175,8 @@ function checklist(di) {
       ? `<button class="btn ghost sm" onclick="toggleSent(${di},${i})">${d.sent[i] ? t('undo') : t('markSent')}</button>`
       : '';
 
-    // The beneficiary confirms their own receipt
-    const confirmButton = !isManager && i === ME_INDEX && d.sent[i] && !d.conf[i]
+    // Each beneficiary confirms their own receipt
+    const confirmButton = i === myIndex && d.sent[i] && !d.conf[i]
       ? `<button class="btn sm" onclick="confirmReceipt(${di})">${t('confirm')}</button>`
       : '';
 

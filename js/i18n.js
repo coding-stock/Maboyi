@@ -48,17 +48,40 @@ const TRANSLATIONS = {
     taxNotSet: 'Not set yet. Management sets the total tax to clear.',
     taxCheck: 'This is a tax payment',
 
+    // Login & database
+    login: 'Log in', logout: 'Log out', password: 'Password',
+    loginSub: 'Sign in to continue', signingIn: 'Signing in…',
+    loginFailed: 'Wrong name or password.',
+    noProfile: 'This account has no profile yet. Use Sign up with your name.',
+    loading: 'Loading…',
+    loadError: 'Could not load the data. Check your connection and the database setup.',
+    saveError: 'Could not save: ', notAllowed: 'Not allowed, or nothing changed.',
+
+    // Sign-up
+    iAm: 'I am a', loginName: 'Name', signupSub: 'Create your account', createAccount: 'Create account',
+    noAccount: 'No account yet? Sign up', haveAccount: 'Already have an account? Log in', creating: 'Creating your account…',
+    nameNotInList: 'This name is not on the list of 17. Check the spelling.',
+    pwShort: 'Password must be at least 6 characters.',
+    nameTaken: 'This name already has an account.',
+    alreadyReg: 'This name already has an account. Log in instead.',
+    emailUnconfirmed: 'Email confirmation is still on in Supabase. Turn it off, then try again.',
+    rateLimit: 'Too many attempts. Wait a little and try again.',
+    signupOff: 'Sign-up is turned off in Supabase.',
+
+    resetPw: 'Reset a password', pwFor: 'Person', pwNew: 'New password (min 6)',
+    pwReset: 'Password changed. Tell them the new password.',
+
     // Messages
     warn: 'More than the money available to distribute.',
     made: 'Distribution created.', okc: 'Thank you, receipt confirmed.',
     saved: 'Saved.', deleted: 'Deleted.', needAmount: 'Enter an amount above 0.',
     reserveWarn: 'The reserve cannot be more than the money available.',
     confirmDel: 'Delete this record? This changes the balance.',
-    resetConfirm: 'Erase everything and start again from 0? This cannot be undone.',
+    resetConfirm: 'This deletes ALL data for everyone. Type ERASE to confirm.',
     resetDone: 'All data erased.',
 
     // Settings menu
-    lang: 'Language', role: 'View as', ben: 'Beneficiary', mgt: 'Management'
+    lang: 'Language', ben: 'Beneficiary', mgt: 'Management'
   },
 
   rw: {
@@ -102,14 +125,37 @@ const TRANSLATIONS = {
     taxNotSet: 'Ntirashyirwaho. Ubuyobozi bushyiraho imisoro yose yo kwishyura.',
     taxCheck: 'Iyi ni ukwishyura umusoro',
 
+    // Login & database
+    login: 'Injira', logout: 'Sohoka', password: 'Ijambo ry’ibanga',
+    loginSub: 'Injira kugira ngo ukomeze', signingIn: 'Biraje kwinjira…',
+    loginFailed: 'Izina cyangwa ijambo ry’ibanga si byo.',
+    noProfile: 'Konti yawe ntiragira umwirondoro. Iyandikishe ukoresheje izina ryawe.',
+    loading: 'Birimo gutegurwa…',
+    loadError: 'Ntibishobotse gufata amakuru. Genzura interineti n’ububiko bw’amakuru.',
+    saveError: 'Ntibyabitswe: ', notAllowed: 'Ntibyemewe, cyangwa nta cyahindutse.',
+
+    // Sign-up
+    iAm: 'Ndi', loginName: 'Izina', signupSub: 'Fungura konti yawe', createAccount: 'Fungura konti',
+    noAccount: 'Nta konti ufite? Iyandikishe', haveAccount: 'Ufite konti? Injira', creating: 'Konti irimo gufungurwa…',
+    nameNotInList: 'Iri zina ntiri ku rutonde rw’abantu 17. Reba uko ryanditse.',
+    pwShort: 'Ijambo ry’ibanga rigomba kuba rifite nibura inyuguti 6.',
+    nameTaken: 'Iri zina rifite konti.',
+    alreadyReg: 'Iri zina rifite konti. Injira aho kwiyandikisha.',
+    emailUnconfirmed: 'Kwemeza imeri biracyafunguye muri Supabase. Hagarika, ongera ugerageze.',
+    rateLimit: 'Wagerageje kenshi. Tegereza gato wongere ugerageze.',
+    signupOff: 'Kwiyandikisha byahagaritswe muri Supabase.',
+
+    resetPw: 'Hindura ijambo ry’ibanga', pwFor: 'Umuntu', pwNew: 'Ijambo ry’ibanga rishya (nibura 6)',
+    pwReset: 'Ijambo ry’ibanga ryahinduwe. Rimubwire.',
+
     warn: 'Arenze amafaranga ashobora kugabanywa.',
     made: 'Igabana ryakozwe.', okc: 'Murakoze, byemejwe.',
     saved: 'Byabitswe.', deleted: 'Byasibwe.', needAmount: 'Andika amafaranga arenze 0.',
     reserveWarn: 'Ubwizigame ntibushobora kurenga amafaranga ahari.',
     confirmDel: 'Wasiba iyi nyandiko? Bizahindura amafaranga ari kuri konti.',
-    resetConfirm: 'Wasiba byose ugatangira kuri 0? Ntibishobora gusubizwa.',
+    resetConfirm: 'Ibi bisiba amakuru YOSE ya buri wese. Andika ERASE kugira ngo wemeze.',
     resetDone: 'Byose byasibwe.',
 
-    lang: 'Ururimi', role: 'Reba nka', ben: 'Umugenerwabikorwa', mgt: 'Ubuyobozi'
+    lang: 'Ururimi', ben: 'Umugenerwabikorwa', mgt: 'Ubuyobozi'
   }
 };

@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MABOYI FAMILY: Create accounts</title>
+<style>
+  :root {
+    --bg: #F5F0E6; --card: #FFFCF5; --ink: #252525; --mute: #77736B;
+    --line: #E5DED1; --acc: #2F6B55; --red: #B4472F; --btn: #333;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1E1D1B; --card: #2A2926; --ink: #F1ECE0; --mute: #A9A396; --line: #403D37; --acc: #6FBF9F; --red: #E58A74; --btn: #E8E2D2; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 28px 0 10px; }
+  p, li { color: var(--mute); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .warn { border-color: var(--red); }
+  .warn b { color: var(--red); }
+
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .tools input { width: 220px; }
+  button { font: inherit; cursor: pointer; border-radius: 10px; padding: 8px 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 600; }
+  button.primary { background: var(--btn); color: var(--bg); border-color: var(--btn); }
+  button.sm { padding: 4px 10px; font-size: 14px; }
+  input, select { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
+  input.bad { border-color: var(--red); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; }
+  th { text-align: left; font-size: 13px; color: var(--mute); padding: 6px 6px; }
+  td { padding: 4px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
+  td.no { color: var(--mute); width: 36px; }
+  td.pw { display: flex; gap: 6px; }
+  td.pw input { font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+  #errors { color: var(--red); margin: 12px 0 0; padding-left: 20px; }
+  #errors:empty { display: none; }
+  #status { color: var(--acc); font-weight: 600; margin-top: 10px; min-height: 24px; }
+  textarea { width: 100%; min-height: 260px; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+  ol { padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Create accounts</h1>
+  <p>Fill in the table, then generate one SQL script that creates everyone's login and profile in a single step.
+     Nothing is sent anywhere: this page works entirely in your browser.</p>
+
+  <div class="card warn">
+    <b>Keep this page private.</b>
+    <p style="margin:4px 0 0">It handles passwords. Don't host it with the app, don't send the SQL or the CSV in a group chat, and delete them after use.
+       Refreshing this page clears everything you typed (nothing is saved).</p>
+  </div>
+
+  <h2>1. People</h2>
+  <div class="card">
+    <div class="tools">
+      <input id="domain" placeholder="family.example (optional)" aria-label="Email domain">
+      <button id="fillEmails">Fill empty emails from names</button>
+      <button id="genAll">Generate all passwords</button>
+    </div>
+    <p style="margin:0 0 10px;font-size:14px">
+      Rows with no email are skipped. Emails don't have to be real: nobody gets an email, accounts are confirmed automatically.
+      Choose <b>Manager</b> for whoever manages the money; managers are beneficiaries too.
+    </p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Password (min 8)</th><th>Role</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <ul id="errors"></ul>
+  </div>
+
+  <h2>2. Generate</h2>
+  <div class="tools">
+    <button class="primary" id="make">Generate SQL</button>
+    <button id="copy">Copy SQL</button>
+    <button id="csv">Download logins (CSV)</button>
+  </div>
+  <div id="status" role="status"></div>
+  <textarea id="sql" readonly placeholder="The SQL will appear here…" aria-label="Generated SQL"></textarea>
+
+  <h2>3. Run it</h2>
+  <div class="card">
+    <ol>
+      <li>Make sure you already ran <code>schema.sql</code> in Supabase.</li>
+      <li>Supabase → <b>SQL Editor</b> → New query → paste the SQL → <b>Run</b>.</li>
+      <li>Give each person their email and password (the CSV has them all).</li>
+      <li>Check the result with: <code>select name, role, beneficiary_no from profiles order by beneficiary_no;</code></li>
+    </ol>
+    <p style="margin:0;font-size:14px">Running it again is safe: emails that already exist are skipped (their passwords are not changed).</p>
+  </div>
+</main>
+
+<script>
+// ---------- pure logic (also tested outside the browser) ----------
+// LOGIC-START
+const NAMES = [
+  'Saadi', 'Amuran', 'Farida', 'Ndemeye', 'Abdul', 'Anura', 'Muhammad',
+  'Azah', 'Dadine', 'Dani', 'Papina', 'Afuwa', 'Seleman', 'John',
+  'Sharmillah', 'Sulaiman', 'Ali'
+];
+
+const PASSWORD_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; // no 0/O/1/l/I
+
+function randomPassword(length = 10) {
+  const bytes = new Uint32Array(length);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, b => PASSWORD_CHARS[b % PASSWORD_CHARS.length]).join('');
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// rows: [{ no, name, email, password, role }]  → { people, errors }
+function prepare(rows) {
+  const people = [];
+  const errors = [];
+  const seen = new Map();
+
+  rows.forEach(r => {
+    const email = r.email.trim().toLowerCase();
+    if (!email) return;                                   // skipped
+
+    const label = `#${r.no} ${r.name || '(no name)'}`;
+    if (!r.name.trim()) errors.push(`${label}: name is empty.`);
+    if (!EMAIL_RE.test(email)) errors.push(`${label}: "${email}" is not a valid email.`);
+    if (r.password.length < 8) errors.push(`${label}: password must be at least 8 characters.`);
+    if (seen.has(email)) errors.push(`${label}: email already used by #${seen.get(email)}.`);
+    seen.set(email, r.no);
+
+    people.push({ no: r.no, name: r.name.trim(), email, password: r.password, role: r.role });
+  });
+
+  if (!people.length) errors.push('Add at least one email.');
+  return { people, errors };
+}
+
+const sqlQuote = s => "'" + String(s).replace(/'/g, "''") + "'";
+
+function buildSQL(people) {
+  const json = JSON.stringify(people.map(p => ({
+    name: p.name, email: p.email, password: p.password, role: p.role, no: p.no
+  })));
+
+  return `-- Creates ${people.length} account(s) with their profiles.
+-- Run once in Supabase: SQL Editor → New query → paste → Run.
+-- Needs schema.sql to have been run first. Existing emails are skipped.
+do $$
+declare
+  p   jsonb;
+  uid uuid;
+begin
+  for p in select * from jsonb_array_elements(${sqlQuote(json)}::jsonb)
+  loop
+    if exists (select 1 from auth.users where email = p->>'email') then
+      raise notice 'Skipped (already exists): %', p->>'email';
+      continue;
+    end if;
+
+    uid := gen_random_uuid();
+
+    insert into auth.users (
+      instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, recovery_token, email_change, email_change_token_new
+    ) values (
+      '00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated',
+      p->>'email', crypt(p->>'password', gen_salt('bf')), now(),
+      '{"provider":"email","providers":["email"]}', '{}', now(), now(),
+      '', '', '', ''
+    );
+
+    insert into auth.identities (
+      id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at
+    ) values (
+      gen_random_uuid(), uid, uid::text,
+      jsonb_build_object('sub', uid::text, 'email', p->>'email'),
+      'email', now(), now(), now()
+    );
+
+    insert into public.profiles (id, name, role, beneficiary_no)
+    values (uid, p->>'name', p->>'role', (p->>'no')::int);
+  end loop;
+end $$;
+
+-- Check the result:
+-- select name, role, beneficiary_no from profiles order by beneficiary_no;
+`;
+}
+
+const csvCell = s => '"' + String(s).replace(/"/g, '""') + '"';
+
+function buildCSV(people) {
+  const lines = [['name', 'email', 'password', 'role'].join(',')];
+  people.forEach(p => lines.push([p.name, p.email, p.password, p.role === 'mgt' ? 'manager' : 'beneficiary'].map(csvCell).join(',')));
+  return lines.join('\r\n');
+}
+// LOGIC-END
+
+// ---------- page ----------
+const $ = id => document.getElementById(id);
+const tbody = $('rows');
+
+NAMES.forEach((name, i) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="no">${i}</td>
+    <td><input class="name" value="${name}" aria-label="Name ${i}"></td>
+    <td><input class="email" type="email" autocomplete="off" aria-label="Email ${i}"></td>
+    <td class="pw">
+      <input class="password" autocomplete="off" aria-label="Password ${i}">
+      <button class="sm gen" type="button" title="Generate password" aria-label="Generate password ${i}">New</button>
+    </td>
+    <td>
+      <select class="role" aria-label="Role ${i}">
+        <option value="ben">Beneficiary</option>
+        <option value="mgt">Manager</option>
+      </select>
+    </td>`;
+  tr.querySelector('.gen').addEventListener('click', () => {
+    tr.querySelector('.password').value = randomPassword();
+  });
+  tbody.appendChild(tr);
+});
+
+function readRows() {
+  return Array.from(tbody.children).map((tr, i) => ({
+    no: i,
+    name: tr.querySelector('.name').value,
+    email: tr.querySelector('.email').value,
+    password: tr.querySelector('.password').value,
+    role: tr.querySelector('.role').value
+  }));
+}
+
+function slug(name) {
+  return name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '.').replace(/^\.|\.$/g, '');
+}
+
+$('fillEmails').addEventListener('click', () => {
+  const domain = $('domain').value.trim().replace(/^@/, '');
+  if (!domain) { $('domain').focus(); return; }
+  Array.from(tbody.children).forEach(tr => {
+    const emailInput = tr.querySelector('.email');
+    const name = tr.querySelector('.name').value;
+    if (!emailInput.value.trim() && slug(name)) emailInput.value = `${slug(name)}@${domain}`;
+  });
+});
+
+$('genAll').addEventListener('click', () => {
+  Array.from(tbody.children).forEach(tr => {
+    const pw = tr.querySelector('.password');
+    if (!pw.value) pw.value = randomPassword();
+  });
+});
+
+// Validate, show problems next to the table, return the people to create (or null)
+function validated() {
+  const { people, errors } = prepare(readRows());
+  $('errors').innerHTML = errors.map(e => `<li>${e}</li>`).join('');
+  $('status').textContent = '';
+  if (errors.length) return null;
+  return people;
+}
+
+$('make').addEventListener('click', () => {
+  const people = validated();
+  if (!people) { $('sql').value = ''; return; }
+
+  $('sql').value = buildSQL(people);
+  const managers = people.filter(p => p.role === 'mgt').length;
+  $('status').textContent = `Ready: ${people.length} account(s), ${managers} manager(s).` +
+    (managers ? '' : ' Note: nobody is a manager yet, so nobody will be able to enter data.');
+});
+
+$('copy').addEventListener('click', async () => {
+  if (!$('sql').value) $('make').click();
+  if (!$('sql').value) return;
+  try {
+    await navigator.clipboard.writeText($('sql').value);
+    $('status').textContent = 'SQL copied. Paste it into the Supabase SQL Editor.';
+  } catch (e) {
+    $('sql').select();
+    $('status').textContent = 'Select the text and copy it (Ctrl+C).';
+  }
+});
+
+$('csv').addEventListener('click', () => {
+  const people = validated();
+  if (!people) return;
+  const blob = new Blob([buildCSV(people)], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'maboyi-logins.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  $('status').textContent = 'Downloaded. Share each login privately, then delete the file.';
+});
+</script>
+</body>
+</html>

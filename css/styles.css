@@ -311,10 +311,12 @@ details.d summary::-webkit-details-marker { display: none; }
   overflow: auto;
 }
 
-#sh label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0; }
+#sh label,
+#login label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0; }
 
 #sh input,
-#sh select {
+#sh select,
+#login input {
   display: block;
   width: 100%;
   margin-top: 4px;
@@ -425,3 +427,35 @@ details.d summary::-webkit-details-marker { display: none; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 .dot.paid { background: var(--acc); }
 .dot.left { background: #E2DAC7; border: 1px solid #CFC6B0; }
+
+/* Name of the logged-in person (top right) */
+.pill.name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--btn);
+  color: #fff;
+  border-color: var(--btn);
+}
+
+/* Login screen: everything else is hidden until someone signs in */
+#login {
+  display: none;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+body.out #login { display: flex; }
+body.out header,
+body.out #nav,
+body.out #fab,
+body.out .app,
+body.out .brandside { display: none !important; }
+
+.loginbox { width: 100%; max-width: 380px; }
+.loginbox h1 { font-size: 24px; margin-bottom: 4px; }
+.loginerr { color: var(--red); font-size: 14px; min-height: 20px; margin: 8px 0; }
+
+#l-role-wrap { display: none; margin-top: 12px; }

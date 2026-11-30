@@ -101,10 +101,10 @@ function distributionCard(d, isOpen) {
 const VIEWS = {
 
   overview() {
-    // What I (the beneficiary) have received / what waits for my confirmation
-    const myReceived = distributions.reduce((a, d) => a + (d.sent[ME_INDEX] ? d.per : 0), 0);
+    // What I have received / what waits for my confirmation (everyone is a beneficiary)
+    const myReceived = distributions.reduce((a, d) => a + (d.sent[myIndex] ? d.per : 0), 0);
     const myWaiting = distributions.reduce(
-      (a, d) => a + (d.sent[ME_INDEX] && !d.conf[ME_INDEX] ? d.per : 0), 0);
+      (a, d) => a + (d.sent[myIndex] && !d.conf[myIndex] ? d.per : 0), 0);
 
     const bank = bankBalance();
     const reserve = currentReserve();

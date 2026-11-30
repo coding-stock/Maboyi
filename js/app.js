@@ -12,16 +12,15 @@ function render() {
 
   $('#sub').textContent = t('sub');
   $('#lg').textContent = lang === 'en' ? 'EN · RW' : 'RW · EN';
-  $('#avb').textContent = role === 'mgt' ? 'AD' : 'ME';
+  $('#avb').textContent = profile ? profile.name : '';
 
-  // The floating "Manage" button exists only in the management view
+  // The floating "Manage" button exists only for management
   $('#fab').innerHTML = role === 'mgt'
     ? `<button class="btn fab" onclick="openManageMenu()">＋ ${t('manage')}</button>`
     : '';
 
   $('#main').innerHTML = VIEWS[view]();
   document.documentElement.lang = lang;
-  saveData();
 }
 
 // ---------- Navigation & language ----------
@@ -31,21 +30,22 @@ function go(v) {
   scrollTo(0, 0);
 }
 
+// Redraw whichever screen is showing (login screen or the app)
+function refreshUI() {
+  if (profile) render(); else paintLogin();
+}
+
 function setLang() {
   lang = lang === 'en' ? 'rw' : 'en';
-  render();
+  rememberLang();
+  refreshUI();
 }
 
-// Used by the settings menu. (Inline handlers can't assign `lang` / `role` directly:
-// buttons have their own built-in properties with those names.)
+// Used by the settings menu. (Inline handlers can't assign `lang` directly:
+// buttons have their own built-in property with that name.)
 function chooseLanguage(code) {
   lang = code;
-  render();
-  menu();
-}
-
-function chooseRole(newRole) {
-  role = newRole;
+  rememberLang();
   render();
   menu();
 }
@@ -68,6 +68,26 @@ function toast(message) {
   window.toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
 }
 
+// Run a database change, reload everything from the database, redraw.
+// The `busy` flag ignores double taps while a save is in progress.
+let busy = false;
+
+async function run(action, message) {
+  if (busy) return;
+  busy = true;
+  try {
+    await action();
+    await loadAll();
+    closeSh();
+    render();
+    if (message) toast(message);
+  } catch (e) {
+    toast(t('saveError') + (e.message || ''));
+  } finally {
+    busy = false;
+  }
+}
+
 // Small form helpers
 const field = (label, input) => `<label>${label}${input}</label>`;
 const val = id => $('#' + id).value.trim();
@@ -79,26 +99,24 @@ const formButtons = saveAction => `
     <button class="on" onclick="${saveAction}">${t('save')}</button>
   </div>`;
 
-const propertyOptions = (withGeneral) =>
+const propertyOptions = withGeneral =>
   (withGeneral ? `<option value="">${t('general')}</option>` : '') +
-  properties.map(p => `<option value="${p.name.replace(/"/g, '&quot;')}">${p.name}</option>`).join('');
+  properties.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
 
-// ---------- Settings menu (language + view) ----------
+// ---------- Account menu (who is logged in, language, log out) ----------
 function menu() {
   openSheet(`
-    <h3>${t('lang')}</h3>
+    <h3>${profile.name}</h3>
+    <div class="mute" style="margin-bottom:6px">${role === 'mgt' ? t('mgt') : t('ben')}</div>
+
+    <h3 style="margin-top:18px">${t('lang')}</h3>
     <div class="seg">
       <button class="${lang === 'en' ? 'on' : ''}" onclick="chooseLanguage('en')">English</button>
       <button class="${lang === 'rw' ? 'on' : ''}" onclick="chooseLanguage('rw')">Kinyarwanda</button>
     </div>
 
-    <h3 style="margin-top:20px">${t('role')}</h3>
-    <div class="seg">
-      <button class="${role === 'ben' ? 'on' : ''}" onclick="chooseRole('ben')">${t('ben')}</button>
-      <button class="${role === 'mgt' ? 'on' : ''}" onclick="chooseRole('mgt')">${t('mgt')}</button>
-    </div>
-
-    <button class="btn" style="width:100%;margin-top:20px" onclick="closeSh()">OK</button>`);
+    <button class="btn" style="width:100%;margin-top:20px" onclick="signOut()">${t('logout')}</button>
+    <button class="btn ghost" style="width:100%;margin-top:8px" onclick="closeSh()">OK</button>`);
 }
 
 // ---------- Management menu ----------
@@ -110,14 +128,8 @@ function openManageMenu() {
     <button class="opt" onclick="openSetReserve()">${t('man_res')}</button>
     <button class="opt" onclick="openSetTax()">${t('taxSet')}</button>
     <button class="opt" style="background:var(--btn);color:#fff" onclick="openNewDistribution()">${t('new_dist')}</button>
+    <button class="opt" onclick="openResetPassword()">${t('resetPw')}</button>
     <button class="opt danger" onclick="resetEverything()">${t('resetAll')}</button>`);
-}
-
-// Close the sheet, redraw, show a message
-function done(message) {
-  closeSh();
-  render();
-  toast(message);
 }
 
 // ---------- Record rent ----------
@@ -135,14 +147,12 @@ function saveRent() {
   const amount = num('f-amt');
   if (amount <= 0) return toast(t('needAmount'));
 
-  rents.push({
-    id: uid(),
+  run(() => api.addRent({
     date: val('f-date') || todayISO(),
     property: $('#f-prop').value,
     amount,
     note: val('f-note')
-  });
-  done(t('saved'));
+  }), t('saved'));
 }
 
 // ---------- Record expense ----------
@@ -169,16 +179,14 @@ function saveExpense() {
   if (amount <= 0) return toast(t('needAmount'));
   const isTax = $('#f-tax').checked;
 
-  expenses.push({
-    id: uid(),
+  run(() => api.addExpense({
     date: val('f-date') || todayISO(),
     property: $('#f-prop').value,
     amount,
     category: val('f-cat') || (isTax ? 'Tax' : 'Other'),
     desc: val('f-desc'),
     isTax
-  });
-  done(t('saved'));
+  }), t('saved'));
 }
 
 // ---------- Set reserve ----------
@@ -198,8 +206,7 @@ function saveReserve() {
   // The reserve can't be more than the money that isn't already promised to beneficiaries
   if (total > bankBalance() - totalPending()) return toast(t('reserveWarn'));
 
-  reserveHistory.push({ id: uid(), date: val('f-date') || todayISO(), total, note: val('f-note') });
-  done(t('saved'));
+  run(() => api.addReserve({ date: val('f-date') || todayISO(), total, note: val('f-note') }), t('saved'));
 }
 
 // ---------- Set tax backlog ----------
@@ -214,8 +221,7 @@ function openSetTax() {
 function saveTax() {
   const total = num('f-amt');
   if (total < 0) return toast(t('needAmount'));
-  taxTarget = total;
-  done(t('saved'));
+  run(() => api.setTaxTarget(total), t('saved'));
 }
 
 // ---------- New distribution ----------
@@ -251,52 +257,55 @@ function createDistribution() {
   if (!amount || amount <= 0) return toast(t('needAmount'));
   if (amount > availableToDistribute()) return toast(t('warn'));
 
-  distributions.push(makeDistribution(
-    $('#dd').value || todayISO(),
-    amount,
-    $('#dx').value.trim() || t('new_dist')
-  ));
-
   view = 'money';
-  done(t('made'));
+  run(() => api.createDistribution({
+    date: $('#dd').value || todayISO(),
+    total: amount,
+    desc: $('#dx').value.trim() || t('new_dist')
+  }), t('made'));
+}
+
+// ---------- Reset a password ----------
+// Passwords are stored scrambled, so nobody can read them back. A manager sets a new one
+// and tells the person.
+function openResetPassword() {
+  const options = NAMES.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+
+  openSheet(`
+    <h3>${t('resetPw')}</h3>
+    ${field(t('pwFor'), `<select id="f-who">${options}</select>`)}
+    ${field(t('pwNew'), `<input id="f-pw" value="${randomPassword()}" autocomplete="off">`)}
+    ${formButtons('savePassword()')}`);
+}
+
+function savePassword() {
+  const password = $('#f-pw').value.trim();
+  if (password.length < 6) return toast(t('pwShort'));
+
+  run(() => api.resetPassword(+$('#f-who').value, password), t('pwReset'));
 }
 
 // ---------- Payment actions ----------
 function toggleSent(di, i) {
-  distributions[di].sent[i] = !distributions[di].sent[i];
-  render();
+  const d = distributions[di];
+  run(() => api.setSent(d.id, i, !d.sent[i]));
 }
 
 function confirmReceipt(di) {
-  distributions[di].conf[ME_INDEX] = true;
-  render();
-  toast(t('okc'));
+  run(() => api.confirmPayment(distributions[di].id), t('okc'));
 }
 
 // ---------- Deleting records ----------
-const RECORD_LISTS = {
-  rent: rents,
-  expense: expenses,
-  reserve: reserveHistory,
-  dist: distributions
-};
-
 function deleteRecord(type, id) {
-  const list = RECORD_LISTS[type];
-  const index = list.findIndex(r => r.id === id);
-  if (index < 0 || !confirm(t('confirmDel'))) return;
-
-  list.splice(index, 1);
-  render();
-  toast(t('deleted'));
+  if (!confirm(t('confirmDel'))) return;
+  run(() => api.remove(type, id), t('deleted'));
 }
 
 function resetEverything() {
-  if (!confirm(t('resetConfirm'))) return;
-  eraseAllData();
+  if (prompt(t('resetConfirm')) !== 'ERASE') return;
   view = 'overview';
-  done(t('resetDone'));
+  run(() => api.eraseAll(), t('resetDone'));
 }
 
 // ---------- Start ----------
-render();
+startApp();
