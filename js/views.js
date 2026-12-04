@@ -36,13 +36,6 @@ function summaryTile([labelKey, targetView, amount]) {
     </button>`;
 }
 
-// One line of the "how the balance works" card
-const calcRow = (label, value, sign, strong) => `
-  <div class="row ${strong ? 'total' : ''}">
-    <span>${label}</span>
-    <span class="amt">${sign}${formatMoney(value)}</span>
-  </div>`;
-
 // Tax backlog diagram: one bar, green = paid, grey = left
 function taxCard() {
   if (taxTarget <= 0) {
@@ -142,17 +135,6 @@ const VIEWS = {
       <h2>${t('taxTitle')}</h2>
       ${taxCard()}
 
-      <h2>${t('howTitle')}</h2>
-      <div class="card">
-        ${calcRow(t('rent'), sumAmounts(rents), '+')}
-        ${calcRow(t('spent'), sumAmounts(expenses), '−')}
-        ${calcRow(t('paidOut'), totalSent(), '−')}
-        ${calcRow(t('bank'), bank, '= ', true)}
-        ${calcRow(t('reserved'), reserve, '−')}
-        ${calcRow(t('promised'), totalPending(), '−')}
-        ${calcRow(t('avail'), availableToDistribute(), '= ', true)}
-      </div>
-
       <h2>${t('recent')}</h2>
       <div class="card">
         ${recent.length ? recent.map(eventRow).join('') : emptyNote()}
@@ -170,11 +152,11 @@ const VIEWS = {
       .reverse()
       .join('');
 
-    const rentRows = rents.slice().reverse()
+    const rentRows = newestFirst(rents)
       .map(r => eventRow(rentEvent(r, true)))
       .join('');
 
-    const reserveRows = reserveHistory.slice().reverse()
+    const reserveRows = newestFirst(reserveHistory)
       .map(r => eventRow([
         r.date, t('res'), r.note, r.total, 'res',
         r === reserveHistory[reserveHistory.length - 1] ? { type: 'reserve', id: r.id } : null
@@ -199,7 +181,7 @@ const VIEWS = {
   },
 
   expenses() {
-    const expenseRows = expenses.slice().reverse().map(x => `
+    const expenseRows = newestFirst(expenses).map(x => `
       <div class="row">
         <div>
           <div class="t">${x.desc || x.category}</div>

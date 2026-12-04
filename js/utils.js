@@ -93,11 +93,15 @@ function paymentStatus(d, i) {
   return chip('ok', t('conf'));
 }
 
+// Newest first: by date, and for the same date the one added last comes first
+const newestFirst = list => list.slice().sort((a, b) =>
+  b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || ''));
+
 // ---------- Activity feed ----------
-// Event: [date, title, subtitle, amount, kind, deleteTarget]
+// Event: [date, title, subtitle, amount, kind, deleteTarget, createdAt]
 //   kind: in | out | dist | res      deleteTarget: { type, id } or null
 const rentEvent = (r, titleOnly) =>
-  [r.date, titleOnly ? r.property : `${t('rent')} · ${r.property}`, r.note, r.amount, 'in', { type: 'rent', id: r.id }];
+  [r.date, titleOnly ? r.property : `${t('rent')} · ${r.property}`, r.note, r.amount, 'in', { type: 'rent', id: r.id }, r.createdAt];
 
 function getEvents() {
   const events = [];
@@ -110,7 +114,8 @@ function getEvents() {
     x.desc || x.category,
     -x.amount,
     'out',
-    { type: 'expense', id: x.id }
+    { type: 'expense', id: x.id },
+    x.createdAt
   ]));
 
   distributions.forEach(d => events.push([
@@ -119,7 +124,8 @@ function getEvents() {
     `17 × ${formatMoney(d.per)}`,
     -d.total,
     'dist',
-    sentCount(d) === 0 ? { type: 'dist', id: d.id } : null   // only unsent ones can be removed
+    sentCount(d) === 0 ? { type: 'dist', id: d.id } : null,   // only unsent ones can be removed
+    d.createdAt
   ]));
 
   reserveHistory.forEach((r, i) => events.push([
@@ -128,10 +134,12 @@ function getEvents() {
     r.note,
     r.total,
     'res',
-    i === reserveHistory.length - 1 ? { type: 'reserve', id: r.id } : null   // only the latest
+    i === reserveHistory.length - 1 ? { type: 'reserve', id: r.id } : null,   // only the latest
+    r.createdAt
   ]));
 
-  return events.sort((a, b) => b[0].localeCompare(a[0]));
+  // newest first; same date: the one added last first
+  return events.sort((a, b) => b[0].localeCompare(a[0]) || (b[6] || '').localeCompare(a[6] || ''));
 }
 
 // One row in an activity list

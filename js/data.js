@@ -15,8 +15,8 @@ const BENEFICIARY_COUNT = NAMES.length; // 17
 // The three properties are fixed (managers cannot add or remove them).
 // To change a tenant, rent amount or frequency, edit it here. months: 1 = monthly, 4 = every trimester, 12 = yearly
 const properties = [
-  { id: 'kimironko', name: 'Kimironko', tenant: 'St. Gabriel School', amount: 6500000, months: 4 },
-  { id: 'downtown',  name: 'Downtown',  tenant: 'Kigali Leading',     amount: 4500000, months: 4 },
+  { id: 'kimironko', name: 'Kimironko', tenant: 'St. Gabriel School', amount: 6000000, months: 3 },
+  { id: 'downtown',  name: 'Downtown',  tenant: 'Kigali Leading',     amount: 4500000, months: 3 },
   { id: 'mtn-tower', name: 'MTN Tower', tenant: 'MTN',                amount: 7000000, months: 12 }
 ];
 

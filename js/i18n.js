@@ -12,9 +12,6 @@ const TRANSLATIONS = {
     recent: 'Recent activity', all: 'See all', nothing: 'Nothing recorded yet.',
 
     // Balance breakdown
-    howTitle: 'How the balance works',
-    paidOut: 'Paid out to beneficiaries',
-    promised: 'Promised, not yet sent',
     avail: 'Available to distribute',
 
     // Properties
@@ -71,6 +68,16 @@ const TRANSLATIONS = {
     resetPw: 'Reset a password', pwFor: 'Person', pwNew: 'New password (min 6)',
     pwReset: 'Password changed. Tell them the new password.',
 
+    // Report
+    report: 'Create report', rpTitle: 'Money flow report', rpFrom: 'From date', rpTo: 'To date',
+    rpMake: 'Create Excel report', rpPeriod: 'Period', rpType: 'Type', rpDesc: 'Description',
+    rpIncome: 'Income', rpExpense: 'Expense', rpRent: 'Rent', rpOther: 'Other',
+    rpTotalIncome: 'Total income', rpTotalExpense: 'Total expense', rpRemainder: 'Remainder',
+    rpSheet: 'Money flow',
+    noRecords: 'No income or expenses in this period.',
+    badRange: 'Choose both dates, with "from" before "to".',
+    reportDone: 'Report downloaded.', reportError: 'Could not create the report: ',
+
     // Messages
     warn: 'More than the money available to distribute.',
     made: 'Distribution created.', okc: 'Thank you, receipt confirmed.',
@@ -93,9 +100,6 @@ const TRANSLATIONS = {
     rent: 'Ubukode bwakiriwe', spent: 'Ibyakoreshejwe', dist: 'Yagabanyijwe', res: 'Ubwizigame',
     recent: 'Ibyakozwe vuba', all: 'Reba byose', nothing: 'Nta kintu kiranditswe.',
 
-    howTitle: 'Uko amafaranga abarwa',
-    paidOut: 'Yahawe abagenerwabikorwa',
-    promised: 'Yemejwe ariko ntiyoherezwa',
     avail: 'Ashobora kugabanywa',
 
     props: 'Inyubako',
@@ -147,6 +151,16 @@ const TRANSLATIONS = {
 
     resetPw: 'Hindura ijambo ry’ibanga', pwFor: 'Umuntu', pwNew: 'Ijambo ry’ibanga rishya (nibura 6)',
     pwReset: 'Ijambo ry’ibanga ryahinduwe. Rimubwire.',
+
+    // Report
+    report: 'Raporo', rpTitle: 'Raporo y’uko amafaranga yagiye n’uko yaje', rpFrom: 'Guhera ku itariki',
+    rpTo: 'Kugeza ku itariki', rpMake: 'Kora raporo ya Excel', rpPeriod: 'Igihe', rpType: 'Ubwoko',
+    rpDesc: 'Ibisobanuro', rpIncome: 'Yinjiye', rpExpense: 'Yasohotse', rpRent: 'Ubukode', rpOther: 'Ibindi',
+    rpTotalIncome: 'Yose yinjiye', rpTotalExpense: 'Yose yasohotse', rpRemainder: 'Asigaye',
+    rpSheet: 'Imigendekere y’amafaranga',
+    noRecords: 'Nta mafaranga yinjiye cyangwa yasohotse muri iki gihe.',
+    badRange: 'Hitamo amatariki yombi; “guhera” ibanze “kugeza”.',
+    reportDone: 'Raporo yabitswe.', reportError: 'Ntibyakozwe: ',
 
     warn: 'Arenze amafaranga ashobora kugabanywa.',
     made: 'Igabana ryakozwe.', okc: 'Murakoze, byemejwe.',

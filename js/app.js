@@ -128,6 +128,7 @@ function openManageMenu() {
     <button class="opt" onclick="openSetReserve()">${t('man_res')}</button>
     <button class="opt" onclick="openSetTax()">${t('taxSet')}</button>
     <button class="opt" style="background:var(--btn);color:#fff" onclick="openNewDistribution()">${t('new_dist')}</button>
+    <button class="opt" onclick="openReport()">${t('report')}</button>
     <button class="opt" onclick="openResetPassword()">${t('resetPw')}</button>
     <button class="opt danger" onclick="resetEverything()">${t('resetAll')}</button>`);
 }

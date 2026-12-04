@@ -8,6 +8,15 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="out">
+  <!-- Loading screen: visible straight away, hidden once the app is ready -->
+  <div id="loader" role="status" aria-live="polite">
+    <div class="loader-box">
+      <div class="loader-brand">MABOYI FAMILY</div>
+      <div class="spinner" aria-hidden="true"></div>
+      <div id="loader-msg" class="loader-msg">Loading…</div>
+    </div>
+  </div>
+
   <!-- Login / sign-up screen (shown until someone is signed in) -->
   <div id="login">
     <div class="card loginbox">
@@ -60,6 +69,14 @@
   </div>
   <div id="toast"></div>
 
+  <!-- If something is blocking the app from loading, say so instead of spinning forever -->
+  <script>
+    setTimeout(function () {
+      var msg = document.getElementById('loader-msg');
+      if (msg) msg.textContent = 'Still loading… check your internet connection.';
+    }, 12000);
+  </script>
+
   <!-- Supabase client (pinned version) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 
@@ -71,6 +88,7 @@
   <script src="js/views.js"></script>
   <script src="js/db.js"></script>
   <script src="js/auth.js"></script>
+  <script src="js/report.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

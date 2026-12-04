@@ -25,16 +25,17 @@ async function loadAll() {
   const [rentRows, expenseRows, reserveRows, distRows, paymentRows, settings] = results.map(r => r.data);
 
   fill(rents, rentRows.map(r => ({
-    id: r.id, date: r.date, property: r.property, amount: Number(r.amount), note: r.note
+    id: r.id, date: r.date, property: r.property, amount: Number(r.amount), note: r.note,
+    createdAt: r.created_at
   })));
 
   fill(expenses, expenseRows.map(x => ({
     id: x.id, date: x.date, property: x.property, amount: Number(x.amount),
-    category: x.category, desc: x.descr, isTax: x.is_tax
+    category: x.category, desc: x.descr, isTax: x.is_tax, createdAt: x.created_at
   })));
 
   fill(reserveHistory, reserveRows.map(r => ({
-    id: r.id, date: r.date, total: Number(r.total), note: r.note
+    id: r.id, date: r.date, total: Number(r.total), note: r.note, createdAt: r.created_at
   })));
 
   fill(distributions, distRows.map(d => {
@@ -45,7 +46,7 @@ async function loadAll() {
       .forEach(p => { sent[p.beneficiary_no - 1] = p.sent; conf[p.beneficiary_no - 1] = p.confirmed; });
 
     return {
-      id: d.id, date: d.date, total: Number(d.total), desc: d.descr,
+      id: d.id, date: d.date, total: Number(d.total), desc: d.descr, createdAt: d.created_at,
       per: Number(d.total) / BENEFICIARY_COUNT, sent, conf
     };
   }));

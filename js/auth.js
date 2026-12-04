@@ -10,6 +10,22 @@ function loginEmail(input) {
   return v.includes('@') ? v : v.replace(/\s+/g, '') + '@' + LOGIN_DOMAIN;
 }
 
+// ---------- Loading screen ----------
+let loaderTimer = null;
+
+function showLoader() {
+  const el = $('#loader');
+  clearTimeout(loaderTimer);
+  el.style.display = 'flex';
+  el.classList.remove('hide');
+}
+
+function hideLoader() {
+  const el = $('#loader');
+  el.classList.add('hide');
+  loaderTimer = setTimeout(() => { el.style.display = 'none'; }, 350);   // after the fade-out
+}
+
 // ---------- Login / sign-up screen ----------
 function paintLogin(message) {
   const signup = SIGNUP_OPEN && loginMode === 'signup';
@@ -38,6 +54,7 @@ function showLogin(errorKey) {
   document.body.classList.add('out');
   closeSh();
   paintLogin(errorKey ? t(errorKey) : '');
+  hideLoader();
 }
 
 function toggleLoginMode() {
@@ -148,29 +165,33 @@ async function signOut() {
 }
 
 // ---------- Entering the app ----------
-// Find this person's profile (name, role, beneficiary number), then load the data
+// Find this person's profile (name, role, beneficiary number), then load the data.
+// The loading screen stays up until everything is ready.
 async function enterApp(user) {
-  $('#main').innerHTML = `<div class="empty">${t('loading')}</div>`;
-
-  const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
-
-  if (error || !data) {
-    await sb.auth.signOut();
-    return showLogin('noProfile');
-  }
-
-  profile = data;
-  role = data.role;
-  myIndex = data.beneficiary_no - 1;   // list position (0..16); everyone is a beneficiary, managers included
-  document.body.classList.remove('out');
-
+  showLoader();
   try {
-    await loadAll();
-  } catch (e) {
-    $('#main').innerHTML = `<div class="card"><div class="empty">${t('loadError')}<br><small>${e.message || ''}</small></div></div>`;
-    return;
+    const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+
+    if (error || !data) {
+      await sb.auth.signOut();
+      return showLogin('noProfile');
+    }
+
+    profile = data;
+    role = data.role;
+    myIndex = data.beneficiary_no - 1;   // list position (0..16); everyone is a beneficiary, managers included
+    document.body.classList.remove('out');
+
+    try {
+      await loadAll();
+    } catch (e) {
+      $('#main').innerHTML = `<div class="card"><div class="empty">${t('loadError')}<br><small>${e.message || ''}</small></div></div>`;
+      return;
+    }
+    render();
+  } finally {
+    hideLoader();
   }
-  render();
 }
 
 // Reload the data whenever the person comes back to the tab, so they see other people's changes
@@ -183,9 +204,13 @@ async function refreshData() {
 }
 
 async function startApp() {
-  const { data } = await sb.auth.getSession();
-  if (!data.session) return showLogin();
-  await enterApp(data.session.user);
+  try {
+    const { data } = await sb.auth.getSession();
+    if (!data.session) return showLogin();
+    await enterApp(data.session.user);
+  } finally {
+    hideLoader();   // never leave the loading screen up, whatever happens
+  }
 }
 
 document.addEventListener('visibilitychange', () => {
