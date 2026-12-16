@@ -43,7 +43,7 @@ const TRANSLATIONS = {
     taxTitle: 'Tax backlog', taxPaid: 'Paid', taxLeft: 'Left to pay',
     taxSet: 'Set tax to clear', taxTotal: 'Total tax to clear (RWF)',
     taxNotSet: 'Not set yet. Management sets the total tax to clear.',
-    taxCheck: 'This is a tax payment',
+    taxCheck: 'Late tax payment',
 
     // Login & database
     login: 'Log in', logout: 'Log out', password: 'Password',
@@ -52,7 +52,8 @@ const TRANSLATIONS = {
     noProfile: 'This account has no profile yet. Use Sign up with your name.',
     loading: 'Loading…',
     loadError: 'Could not load the data. Check your connection and the database setup.',
-    saveError: 'Could not save: ', notAllowed: 'Not allowed, or nothing changed.',
+    saveError: 'Could not save: ',
+     notAllowed: 'Not allowed, or nothing changed.',
 
     // Sign-up
     iAm: 'I am a', loginName: 'Name', signupSub: 'Create your account', createAccount: 'Create account',
@@ -127,7 +128,7 @@ const TRANSLATIONS = {
     taxTitle: 'Imisoro yirundanyije', taxPaid: 'Yishyuwe', taxLeft: 'Isigaye kwishyurwa',
     taxSet: 'Shyiraho imisoro yose yo kwishyura', taxTotal: 'Imisoro yose yo kwishyura (RWF)',
     taxNotSet: 'Ntirashyirwaho. Ubuyobozi bushyiraho imisoro yose yo kwishyura.',
-    taxCheck: 'Iyi ni ukwishyura umusoro',
+    taxCheck: 'Ikirarane',
 
     // Login & database
     login: 'Injira', logout: 'Sohoka', password: 'Ijambo ry’ibanga',
