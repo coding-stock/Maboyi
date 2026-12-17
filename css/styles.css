@@ -505,20 +505,19 @@ body.out .brandside { display: none !important; }
    (it runs to the very end of the file) and the app goes back to plain.
    ===================================================================== */
 
-/* The three summary tiles: a coloured top edge and a little icon each */
-.tile { position: relative; overflow: hidden; padding-top: 20px; }
-.tile::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--tile, var(--acc)); }
+/* The three summary tiles: a coloured top edge and an icon each (pictures are in assets/icons/) */
+.tile { position: relative; overflow: hidden; padding-top: 30px; }
+.tile::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--tile, var(--acc)); }
 .tile::after {
-  position: absolute; right: 14px; top: 16px; width: 20px; height: 1px; border-radius: 50%;
-  display: grid; place-items: center; font: 700 17px Manrope, sans-serif;
-  color: var(--tile, var(--acc)); background: var(--tileBg, #E6F0EA);
+  content: ""; position: absolute; right: 14px; top: 14px; width: 36px; height: 36px; border-radius: 50%;
+  background-color: var(--tileBg, #E6F0EA); background-repeat: no-repeat; background-position: center; background-size: 22px;
 }
 .tiles3 .tile:nth-child(1) { --tile: #2F6B55; --tileBg: #E6F0EA; }
 .tiles3 .tile:nth-child(2) { --tile: #B7791F; --tileBg: #F8EBCF; }
 .tiles3 .tile:nth-child(3) { --tile: #4F6D8F; --tileBg: #E3EAF3; }
-.tiles3 .tile:nth-child(1)::after { content: "↗"; }
-.tiles3 .tile:nth-child(2)::after { content: "↘"; }
-.tiles3 .tile:nth-child(3)::after { content: "⇄"; }
+.tiles3 .tile:nth-child(1)::after { background-image: url("../assets/icons/income.png"); }
+.tiles3 .tile:nth-child(2)::after { background-image: url("../assets/icons/expense.png"); }
+.tiles3 .tile:nth-child(3)::after { background-image: url("../assets/icons/distribution.png"); }
 
 /* Section headings get a small charcoal bar */
 h2 { display: flex; align-items: center; gap: 10px; }
