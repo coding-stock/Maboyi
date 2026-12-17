@@ -99,14 +99,24 @@ const formButtons = saveAction => `
     <button class="on" onclick="${saveAction}">${t('save')}</button>
   </div>`;
 
-const propertyOptions = withGeneral =>
-  (withGeneral ? `<option value="">${t('general')}</option>` : '') +
-  properties.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+const propertyOptions = (withGeneral, selected = '') =>
+  (withGeneral ? `<option value="" ${selected === '' ? 'selected' : ''}>${t('general')}</option>` : '') +
+  properties.map(p => `<option value="${p.name}" ${p.name === selected ? 'selected' : ''}>${p.name}</option>`).join('');
+
+// Category dropdown, grouped: Taxes / Other costs
+function categoryOptions(selected) {
+  const group = (label, list) => `<optgroup label="${label}">${list.map(c =>
+    `<option value="${c}" ${c === selected ? 'selected' : ''}>${esc(categoryName(c))}</option>`).join('')}</optgroup>`;
+  const known = TAX_CATEGORIES.concat(OTHER_CATEGORIES).includes(selected);
+
+  return `<option value="" disabled ${known ? '' : 'selected'}>${t('chooseCategory')}</option>` +
+    group(t('taxes'), TAX_CATEGORIES) + group(t('otherCosts'), OTHER_CATEGORIES);
+}
 
 // ---------- Account menu (who is logged in, language, log out) ----------
 function menu() {
   openSheet(`
-    <h3>${profile.name}</h3>
+    <h3>${esc(profile.name)}</h3>
     <div class="mute" style="margin-bottom:6px">${role === 'mgt' ? t('mgt') : t('ben')}</div>
 
     <h3 style="margin-top:18px">${t('lang')}</h3>
@@ -121,108 +131,75 @@ function menu() {
 
 // ---------- Management menu ----------
 function openManageMenu() {
+  // "Reset a password" is only for the one admin (see PASSWORD_ADMIN_NO in config.js)
+  const canReset = profile && profile.beneficiary_no === PASSWORD_ADMIN_NO;
+
   openSheet(`
     <h3>${t('manage')}</h3>
     <button class="opt" onclick="openRecordRent()">${t('rec_rent')}</button>
     <button class="opt" onclick="openRecordExpense()">${t('rec_exp')}</button>
-    <button class="opt" onclick="openSetReserve()">${t('man_res')}</button>
-    <button class="opt" onclick="openSetTax()">${t('taxSet')}</button>
     <button class="opt" style="background:var(--btn);color:#fff" onclick="openNewDistribution()">${t('new_dist')}</button>
     <button class="opt" onclick="openReport()">${t('report')}</button>
-    <button class="opt" onclick="openResetPassword()">${t('resetPw')}</button>
-    <button class="opt danger" onclick="resetEverything()">${t('resetAll')}</button>`);
+    ${canReset ? `<button class="opt" onclick="openResetPassword()">${t('resetPw')}</button>` : ''}`);
 }
 
-// ---------- Record rent ----------
-function openRecordRent() {
+// ---------- Record income / expense (the same form is used to edit) ----------
+// rec = the existing record when editing, otherwise null
+function recordSheet(type, rec) {
+  const isRent = type === 'rent';
+  const needsReason = rec && !isFresh(rec);   // after the free 30-minute window a reason is required
+
   openSheet(`
-    <h3>${t('rec_rent')}</h3>
-    ${field(t('property'), `<select id="f-prop">${propertyOptions(false)}</select>`)}
-    ${field(t('amount'), '<input id="f-amt" type="number" inputmode="numeric">')}
-    ${field(t('date'), `<input id="f-date" type="date" value="${todayISO()}">`)}
-    ${field(t('note'), '<input id="f-note">')}
-    ${formButtons('saveRent()')}`);
+    <h3>${isRent ? t('rec_rent') : t('rec_exp')}${rec ? ' · ' + t('edit') : ''}</h3>
+    ${field(t('property'), `<select id="f-prop">${propertyOptions(!isRent, rec ? rec.property : '')}</select>`)}
+    ${field(t('amount'), `<input id="f-amt" type="number" inputmode="numeric" value="${rec ? rec.amount : ''}">`)}
+    ${field(t('date'), `<input id="f-date" type="date" value="${rec ? rec.date : todayISO()}">`)}
+    ${isRent
+      ? field(t('note'), `<input id="f-note" value="${rec ? esc(rec.note) : ''}">`)
+      : field(t('category'), `<select id="f-cat">${categoryOptions(rec ? rec.category : '')}</select>`) +
+        field(t('desc'), `<input id="f-desc" value="${rec ? esc(rec.desc) : ''}">`)}
+    ${needsReason ? field(t('reasonLabel'), '<input id="f-reason" autocomplete="off">') : ''}
+    ${formButtons(`saveRecord('${type}'${rec ? `,'${rec.id}'` : ''})`)}`);
 }
 
-function saveRent() {
+const openRecordRent = () => recordSheet('rent', null);
+const openRecordExpense = () => recordSheet('expense', null);
+
+function openEdit(type, id) {
+  recordSheet(type, (type === 'rent' ? rents : expenses).find(r => r.id === id));
+}
+
+function saveRecord(type, id) {
+  const isRent = type === 'rent';
   const amount = num('f-amt');
   if (amount <= 0) return toast(t('needAmount'));
 
-  run(() => api.addRent({
+  const fields = {
     date: val('f-date') || todayISO(),
     property: $('#f-prop').value,
-    amount,
-    note: val('f-note')
-  }), t('saved'));
-}
+    amount
+  };
+  if (isRent) {
+    fields.note = val('f-note');
+  } else {
+    fields.category = $('#f-cat').value;
+    fields.descr = val('f-desc');
+    if (!fields.category) return toast(t('chooseCategory'));
+  }
 
-// ---------- Record expense ----------
-function openRecordExpense() {
-  openSheet(`
-    <h3>${t('rec_exp')}</h3>
-    ${field(t('property'), `<select id="f-prop">${propertyOptions(true)}</select>`)}
-    ${field(t('amount'), '<input id="f-amt" type="number" inputmode="numeric">')}
-    ${field(t('date'), `<input id="f-date" type="date" value="${todayISO()}">`)}
-    ${field(t('category'), `<input id="f-cat" list="cats" placeholder="Repairs">
-      <datalist id="cats">
-        <option value="Repairs"><option value="Maintenance"><option value="Property tax">
-        <option value="Legal"><option value="Renovation"><option value="Other">
-      </datalist>`)}
-    ${field(t('desc'), '<input id="f-desc">')}
-    <label style="display:flex;gap:10px;align-items:center">
-      <input id="f-tax" type="checkbox" style="width:auto;margin:0"> ${t('taxCheck')}
-    </label>
-    ${formButtons('saveExpense()')}`);
-}
+  // Editing an existing record
+  if (id) {
+    const rec = (isRent ? rents : expenses).find(r => r.id === id);
+    const reason = isFresh(rec) ? '' : val('f-reason');
+    if (!isFresh(rec) && !reason) return toast(t('needReason'));
+    return run(() => api.updateRecord(type, id, fields, reason), t('saved'));
+  }
 
-function saveExpense() {
-  const amount = num('f-amt');
-  if (amount <= 0) return toast(t('needAmount'));
-  const isTax = $('#f-tax').checked;
+  // New record: one confirmation first, so typos are caught before saving
+  const where = fields.property || t('general');
+  if (!confirm(`${t('saveAsk')}\n${formatMoney(amount)} · ${where} · ${formatDate(fields.date)}`)) return;
 
-  run(() => api.addExpense({
-    date: val('f-date') || todayISO(),
-    property: $('#f-prop').value,
-    amount,
-    category: val('f-cat') || (isTax ? 'Tax' : 'Other'),
-    desc: val('f-desc'),
-    isTax
-  }), t('saved'));
-}
-
-// ---------- Set reserve ----------
-function openSetReserve() {
-  openSheet(`
-    <h3>${t('man_res')}</h3>
-    <div class="mute" style="font-size:14px">${t('reserveNow')}: ${formatMoney(currentReserve())}</div>
-    ${field(t('reserveNew'), `<input id="f-amt" type="number" inputmode="numeric" value="${currentReserve() || ''}">`)}
-    ${field(t('date'), `<input id="f-date" type="date" value="${todayISO()}">`)}
-    ${field(t('note'), '<input id="f-note">')}
-    ${formButtons('saveReserve()')}`);
-}
-
-function saveReserve() {
-  const total = num('f-amt');
-  if (total < 0) return toast(t('needAmount'));
-  // The reserve can't be more than the money that isn't already promised to beneficiaries
-  if (total > bankBalance() - totalPending()) return toast(t('reserveWarn'));
-
-  run(() => api.addReserve({ date: val('f-date') || todayISO(), total, note: val('f-note') }), t('saved'));
-}
-
-// ---------- Set tax backlog ----------
-function openSetTax() {
-  openSheet(`
-    <h3>${t('taxSet')}</h3>
-    <div class="mute" style="font-size:14px">${t('taxPaid')}: ${formatMoney(taxPaid())}</div>
-    ${field(t('taxTotal'), `<input id="f-amt" type="number" inputmode="numeric" value="${taxTarget || ''}">`)}
-    ${formButtons('saveTax()')}`);
-}
-
-function saveTax() {
-  const total = num('f-amt');
-  if (total < 0) return toast(t('needAmount'));
-  run(() => api.setTaxTarget(total), t('saved'));
+  run(() => isRent ? api.addRent(fields) : api.addExpense(fields), t('saved'));
 }
 
 // ---------- New distribution ----------
@@ -248,7 +225,7 @@ function previewDistribution() {
   $('#pv').innerHTML =
     `<div class="mute" style="font-size:14px">${t('avail')}: ${formatMoney(available)}</div>` +
     (amount
-      ? `<div style="margin-top:6px"><b>${t('each')}: ${formatMoney(amount / BENEFICIARY_COUNT)}</b></div>` +
+      ? `<div style="margin-top:6px"><b>${t('each')}: ${formatMoney(Math.floor(amount / BENEFICIARY_COUNT))}</b></div>` +
         (amount > available ? `<div style="margin-top:6px">${chip('red', t('warn'))}</div>` : '')
       : '');
 }
@@ -256,6 +233,7 @@ function previewDistribution() {
 function createDistribution() {
   const amount = +$('#da').value;
   if (!amount || amount <= 0) return toast(t('needAmount'));
+  if (!Number.isInteger(amount)) return toast(t('needWhole'));
   if (amount > availableToDistribute()) return toast(t('warn'));
 
   view = 'money';
@@ -296,16 +274,66 @@ function confirmReceipt(di) {
   run(() => api.confirmPayment(distributions[di].id), t('okc'));
 }
 
-// ---------- Deleting records ----------
+// ---------- Delete (free window), void, and history ----------
+// Inside the 30-minute window the person who recorded it can delete it: it is simply gone.
 function deleteRecord(type, id) {
   if (!confirm(t('confirmDel'))) return;
   run(() => api.remove(type, id), t('deleted'));
 }
 
-function resetEverything() {
-  if (prompt(t('resetConfirm')) !== 'ERASE') return;
-  view = 'overview';
-  run(() => api.eraseAll(), t('resetDone'));
+// After the window a record is never deleted. It is voided with a reason: it stays visible, greyed out,
+// and is left out of the totals.
+function openVoid(type, id) {
+  openSheet(`
+    <h3>${t('voidTitle')}</h3>
+    <p class="mute">${t('voidHelp')}</p>
+    ${field(t('reasonLabel'), '<input id="f-reason" autocomplete="off">')}
+    <div class="seg" style="margin-top:16px">
+      <button onclick="closeSh()">${t('cancel')}</button>
+      <button class="on" onclick="saveVoid('${type}','${id}')">${t('void')}</button>
+    </div>`);
+}
+
+function saveVoid(type, id) {
+  const reason = val('f-reason');
+  if (!reason) return toast(t('needReason'));
+  run(() => api.voidRecord(type, id, reason), t('voidedDone'));
+}
+
+// "Before → after" lines for the fields that changed in one correction
+function changedFields(before, after) {
+  const fields = [['date', 'date'], ['property', 'property'], ['amount', 'amount'],
+                  ['note', 'note'], ['descr', 'desc'], ['category', 'category']];
+  const show = (key, v) => key === 'amount' ? formatMoney(Number(v))
+                         : key === 'date' ? formatDate(v)
+                         : key === 'category' ? esc(categoryName(v)) : esc(v) || '—';
+
+  return fields
+    .filter(([key]) => (before[key] ?? '') !== (after[key] ?? ''))
+    .map(([key, label]) => `${t(label)}: ${show(key, before[key] ?? '')} → ${show(key, after[key] ?? '')}`)
+    .join('<br>');
+}
+
+// Tap "Corrected" on a record to see what it said before, who changed it and why
+async function showHistory(type, id) {
+  try {
+    const rows = await api.history(type, id);
+    const lines = rows.map(a => `
+      <div class="row">
+        <div>
+          <div class="t">${a.action === 'void' ? t('voided') : t('corrected')} · ${formatDate(a.at.slice(0, 10))}${people[a.actor] ? ' · ' + esc(people[a.actor]) : ''}</div>
+          ${a.action === 'void' ? '' : `<div class="s">${changedFields(a.old_data, a.new_data)}</div>`}
+          <div class="s">${t('reasonLabel')}: ${esc(a.reason)}</div>
+        </div>
+      </div>`).join('');
+
+    openSheet(`
+      <h3>${t('historyTitle')}</h3>
+      ${lines || emptyNote()}
+      <button class="btn ghost" style="width:100%;margin-top:12px" onclick="closeSh()">OK</button>`);
+  } catch (e) {
+    toast(t('saveError') + (e.message || ''));
+  }
 }
 
 // ---------- Start ----------

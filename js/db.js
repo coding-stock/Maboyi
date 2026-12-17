@@ -13,41 +13,50 @@ async function loadAll() {
   const results = await Promise.all([
     sb.from('rents').select('*').order('created_at'),
     sb.from('expenses').select('*').order('created_at'),
-    sb.from('reserves').select('*').order('created_at'),
     sb.from('distributions').select('*').order('date').order('created_at'),
     sb.from('distribution_payments').select('*'),
-    sb.from('app_settings').select('tax_target').eq('id', 1).single()
+    sb.from('app_settings').select('tax_target').eq('id', 1).single(),
+    sb.from('profiles').select('id, name')
   ]);
 
   const failed = results.find(r => r.error);
   if (failed) throw failed.error;
 
-  const [rentRows, expenseRows, reserveRows, distRows, paymentRows, settings] = results.map(r => r.data);
+  const [rentRows, expenseRows, distRows, paymentRows, settings, profileRows] = results.map(r => r.data);
+
+  profileRows.forEach(p => { people[p.id] = p.name; });
+
+  // fields every correctable record has
+  const flags = r => ({
+    createdAt: r.created_at, createdBy: r.created_by,
+    corrected: r.corrected, voided: r.voided, voidReason: r.void_reason
+  });
 
   fill(rents, rentRows.map(r => ({
     id: r.id, date: r.date, property: r.property, amount: Number(r.amount), note: r.note,
-    createdAt: r.created_at
+    ...flags(r)
   })));
 
   fill(expenses, expenseRows.map(x => ({
     id: x.id, date: x.date, property: x.property, amount: Number(x.amount),
-    category: x.category, desc: x.descr, isTax: x.is_tax, createdAt: x.created_at
-  })));
-
-  fill(reserveHistory, reserveRows.map(r => ({
-    id: r.id, date: r.date, total: Number(r.total), note: r.note, createdAt: r.created_at
+    category: x.category, desc: x.descr, ...flags(x)
   })));
 
   fill(distributions, distRows.map(d => {
     const sent = NAMES.map(() => false);
     const conf = NAMES.map(() => false);
+    const amounts = NAMES.map(() => 0);
     paymentRows
       .filter(p => p.distribution_id === d.id)
-      .forEach(p => { sent[p.beneficiary_no - 1] = p.sent; conf[p.beneficiary_no - 1] = p.confirmed; });
+      .forEach(p => {
+        sent[p.beneficiary_no - 1] = p.sent;
+        conf[p.beneficiary_no - 1] = p.confirmed;
+        amounts[p.beneficiary_no - 1] = Number(p.amount);   // each person's exact share, stored by the database
+      });
 
     return {
-      id: d.id, date: d.date, total: Number(d.total), desc: d.descr, createdAt: d.created_at,
-      per: Number(d.total) / BENEFICIARY_COUNT, sent, conf
+      id: d.id, date: d.date, total: Number(d.total), desc: d.descr, ...flags(d),
+      per: Math.floor(Number(d.total) / BENEFICIARY_COUNT), amounts, sent, conf
     };
   }));
 
@@ -65,26 +74,16 @@ async function changed(query) {
   if (!data.length) throw new Error(t('notAllowed'));
 }
 
-const RECORD_TABLES = { rent: 'rents', expense: 'expenses', reserve: 'reserves', dist: 'distributions' };
+const RECORD_TABLES = { rent: 'rents', expense: 'expenses', dist: 'distributions' };
 
 const api = {
   async addRent(r) {
     check(await sb.from('rents').insert(r));
   },
 
+  // x = { date, property, amount, category, descr }
   async addExpense(x) {
-    check(await sb.from('expenses').insert({
-      date: x.date, property: x.property, amount: x.amount,
-      category: x.category, descr: x.desc, is_tax: x.isTax
-    }));
-  },
-
-  async addReserve(r) {
-    check(await sb.from('reserves').insert(r));
-  },
-
-  async setTaxTarget(total) {
-    await changed(sb.from('app_settings').update({ tax_target: total }).eq('id', 1));
+    check(await sb.from('expenses').insert(x));
   },
 
   // The database adds the 17 payment rows by itself
@@ -109,14 +108,28 @@ const api = {
     check(await sb.rpc('reset_password', { p_no: index + 1, p_password: password }));
   },
 
+  // Delete: the database only allows it for the person who recorded it, within the first 30 minutes
   async remove(type, id) {
     await changed(sb.from(RECORD_TABLES[type]).delete().eq('id', id));
   },
 
-  async eraseAll() {
-    for (const table of Object.values(RECORD_TABLES)) {
-      check(await sb.from(table).delete().not('id', 'is', null));
-    }
-    await changed(sb.from('app_settings').update({ tax_target: 0 }).eq('id', 1));
+  // Correct a record. Inside the 30-minute window no reason is needed; after that the database requires one.
+  async updateRecord(type, id, fields, reason) {
+    const row = reason ? { ...fields, change_reason: reason } : fields;
+    await changed(sb.from(RECORD_TABLES[type]).update(row).eq('id', id));
+  },
+
+  // "Void" keeps the record visible but leaves it out of the totals. A reason is always required.
+  async voidRecord(type, id, reason) {
+    await changed(sb.from(RECORD_TABLES[type]).update({ voided: true, change_reason: reason }).eq('id', id));
+  },
+
+  // What was corrected or voided on one record (from the audit log), oldest first
+  async history(type, id) {
+    const { data, error } = await sb.from('audit_log').select('*')
+      .eq('table_name', RECORD_TABLES[type]).eq('record_id', id)
+      .in('action', ['correct', 'void']).order('at');
+    if (error) throw error;
+    return data;
   }
 };

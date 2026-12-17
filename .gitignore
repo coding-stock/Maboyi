@@ -1,0 +1,7 @@
+# Generated files that contain people's passwords. Never commit these.
+*.csv
+maboyi-logins*
+
+# Misc
+.DS_Store
+node_modules/

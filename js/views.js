@@ -9,9 +9,10 @@ function propertyCard(p) {
                    : s.state === 'late' ? chip('red', t('late'))
                    : chip('mut', t('noPay'));
 
-  const dates = s.last
-    ? `${t('last')}: ${formatDate(s.last)}<br>${t('next')}: ${formatDate(s.next)}`
-    : '';
+  const dates = [
+    s.last ? `${t('last')}: ${formatDate(s.last)}` : '',
+    s.next ? `${t('next')}: ${formatDate(s.next)}` : ''
+  ].filter(Boolean).join('<br>');
 
   return `
     <div class="card prop">
@@ -20,8 +21,8 @@ function propertyCard(p) {
         <div class="glass" style="position:absolute;left:10px;bottom:10px">${p.name}</div>
       </div>
       <div class="in">
-        <div class="t">${p.tenant || '—'}</div>
-        <div class="s mute">${formatMoney(p.amount)} · ${t(FREQUENCY_KEYS[p.months])}</div>
+        <div class="t">${esc(p.tenant) || '—'}</div>
+        <div class="s mute">${formatMoney(p.amount)} · ${t(p.freq)}</div>
         <div style="margin:8px 0">${statusChip}</div>
         <div class="s mute" style="font-size:14px">${dates}</div>
       </div>
@@ -66,28 +67,52 @@ function taxCard() {
 // ---------- Money helpers ----------
 function distributionCard(d, isOpen) {
   const di = distributions.indexOf(d);
-  const progressChip = confirmedCount(d) === BENEFICIARY_COUNT
-    ? chip('ok', '17/17')
-    : chip('amb', sentCount(d) + '/17');
-
-  const deleteButton = role === 'mgt' && sentCount(d) === 0
-    ? `<button class="btn ghost sm" style="margin-top:10px" onclick="deleteRecord('dist','${d.id}')">${t('del')}</button>`
-    : '';
+  const progressChip = d.voided ? chip('mut', t('voided'))
+                     : confirmedCount(d) === BENEFICIARY_COUNT ? chip('ok', '17/17')
+                     : chip('amb', sentCount(d) + '/17');
 
   return `
-    <details class="d card" ${isOpen ? 'open' : ''}>
+    <details class="d card${d.voided ? ' void' : ''}" ${isOpen && !d.voided ? 'open' : ''}>
       <summary>
         <div class="row" style="border:0;padding:0">
           <div>
-            <div class="t">${d.desc}</div>
+            <div class="t">${esc(d.desc)}</div>
             <div class="s">${formatDate(d.date)} · ${formatMoney(d.total)} · ${formatMoney(d.per)} ${lang === 'en' ? 'each' : ''}</div>
+            ${d.voided ? `<div class="s">${esc(d.voidReason)}</div>` : ''}
           </div>
           <div>${progressChip}</div>
         </div>
       </summary>
       ${checklist(di)}
-      ${deleteButton}
+      <div style="margin-top:10px">${recordButtons('dist', d)}</div>
     </details>`;
+}
+
+// One row per category on the Expenses page; "Taxes" opens into the five tax types
+function categorySummary() {
+  const rows = live(expenses);
+  const total = sumAmounts(rows);
+  const byCategory = c => sumAmounts(rows.filter(x => x.category === c));
+  const line = (label, amount) =>
+    `<div class="row"><span>${label}</span><span class="amt">${formatMoney(amount)}</span></div>`;
+
+  const taxTotal = TAX_CATEGORIES.reduce((sum, c) => sum + byCategory(c), 0);
+  const otherTotal = OTHER_CATEGORIES.reduce((sum, c) => sum + byCategory(c), 0);
+  const unsorted = total - taxTotal - otherTotal;   // old records that don't have one of the current categories
+
+  return `
+    <div class="card" style="margin-top:12px">
+      <details class="d" style="margin:0">
+        <summary>
+          <div class="row" style="padding-top:0">
+            <span class="t">▸ ${t('taxes')}</span><span class="amt">${formatMoney(taxTotal)}</span>
+          </div>
+        </summary>
+        <div style="padding-left:14px">${TAX_CATEGORIES.map(c => line(esc(categoryName(c)), byCategory(c))).join('')}</div>
+      </details>
+      ${OTHER_CATEGORIES.map(c => line(esc(categoryName(c)), byCategory(c))).join('')}
+      ${unsorted > 0 ? line(t('unsorted'), unsorted) : ''}
+    </div>`;
 }
 
 // ---------- Views ----------
@@ -95,19 +120,17 @@ const VIEWS = {
 
   overview() {
     // What I have received / what waits for my confirmation (everyone is a beneficiary)
-    const myReceived = distributions.reduce((a, d) => a + (d.sent[myIndex] ? d.per : 0), 0);
-    const myWaiting = distributions.reduce(
-      (a, d) => a + (d.sent[myIndex] && !d.conf[myIndex] ? d.per : 0), 0);
+    const mine = live(distributions);
+    const myReceived = mine.reduce((a, d) => a + (d.sent[myIndex] ? d.amounts[myIndex] : 0), 0);
+    const myWaiting = mine.reduce(
+      (a, d) => a + (d.sent[myIndex] && !d.conf[myIndex] ? d.amounts[myIndex] : 0), 0);
 
     const bank = bankBalance();
-    const reserve = currentReserve();
-    const barWidth = bank > 0 ? Math.min(100, reserve / bank * 100) : 0;
 
     const tiles = [
-      ['rent',  'money',    sumAmounts(rents)],
-      ['spent', 'expenses', sumAmounts(expenses)],
-      ['dist',  'money',    totalSent()],
-      ['res',   'money',    reserve]
+      ['rent',  'money',    sumAmounts(live(rents))],
+      ['spent', 'expenses', sumAmounts(live(expenses))],
+      ['dist',  'money',    totalSent()]
     ];
 
     const recent = getEvents().slice(0, 5);
@@ -119,16 +142,13 @@ const VIEWS = {
         <small>${t('received')}${myWaiting ? ` · ${formatMoney(myWaiting)} ${t('waiting').toLowerCase()}` : ''}</small>
       </div>
 
-      <div class="card" style="margin-top:12px">
+      <div class="card bankcard" style="margin-top:12px">
         <small class="mute">${t('bank')}</small>
         <div class="big">${formatMoney(bank)}</div>
-        <div class="bar"><i style="width:${barWidth}%"></i></div>
-        <div class="mute" style="font-size:14px">
-          ${t('reserved')}: ${formatMoney(reserve)} · ${t('free')}: ${formatMoney(bank - reserve)}
-        </div>
+        <small aria-hidden="true">&nbsp;</small>
       </div>
 
-      <div class="grid g2 g4" style="margin-top:12px">
+      <div class="grid g2 g3 tiles3" style="margin-top:12px">
         ${tiles.map(summaryTile).join('')}
       </div>
 
@@ -156,13 +176,6 @@ const VIEWS = {
       .map(r => eventRow(rentEvent(r, true)))
       .join('');
 
-    const reserveRows = newestFirst(reserveHistory)
-      .map(r => eventRow([
-        r.date, t('res'), r.note, r.total, 'res',
-        r === reserveHistory[reserveHistory.length - 1] ? { type: 'reserve', id: r.id } : null
-      ]))
-      .join('');
-
     return `
       <h2 style="margin-top:6px">${t('dists')}</h2>
       <div class="card" style="margin-bottom:12px">
@@ -174,22 +187,20 @@ const VIEWS = {
       ${distributionCards || `<div class="card">${emptyNote()}</div>`}
 
       <h2>${t('rents')}</h2>
-      <div class="card">${rentRows || emptyNote()}</div>
-
-      <h2>${t('resh')}</h2>
-      <div class="card">${reserveRows || emptyNote()}</div>`;
+      <div class="card">${rentRows || emptyNote()}</div>`;
   },
 
   expenses() {
     const expenseRows = newestFirst(expenses).map(x => `
-      <div class="row">
+      <div class="row${x.voided ? ' void' : ''}">
         <div>
-          <div class="t">${x.desc || x.category}</div>
-          <div class="s">${formatDate(x.date)} · ${x.property || t('general')} · ${x.category}</div>
+          <div class="t">${esc(x.desc) || esc(categoryName(x.category))}</div>
+          <div class="s">${formatDate(x.date)} · ${esc(x.property) || t('general')} · ${esc(categoryName(x.category))}</div>
+          ${recordTags('expense', x)}
         </div>
         <div class="act">
           <div class="amt">${formatMoney(x.amount)}</div>
-          ${role === 'mgt' ? `<button class="btn ghost sm del" onclick="deleteRecord('expense','${x.id}')">${t('del')}</button>` : ''}
+          ${recordButtons('expense', x)}
         </div>
       </div>`).join('');
 
@@ -197,8 +208,9 @@ const VIEWS = {
       ${taxCard()}
       <div class="card" style="margin-top:12px">
         <small class="mute">${t('spent')}</small>
-        <div class="big">${formatMoney(sumAmounts(expenses))}</div>
+        <div class="big">${formatMoney(sumAmounts(live(expenses)))}</div>
       </div>
+      ${categorySummary()}
       <div class="card" style="margin-top:12px">${expenseRows || emptyNote()}</div>`;
   },
 

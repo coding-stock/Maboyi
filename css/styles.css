@@ -486,3 +486,44 @@ body.out .brandside { display: none !important; }
 .loader-msg { color: var(--mute); font-size: 14px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+
+/* Voided records stay visible but greyed out; the amount is struck through */
+.row.void, .card.void { opacity: .55; }
+.row.void .amt { text-decoration: line-through; }
+.tagbtn { cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; }
+.btns { display: flex; gap: 6px; margin-top: 6px; justify-content: flex-end; }
+
+/* The bank balance card is the same size as the "My share" card above it */
+.bankcard { padding: 19px; border-radius: 22px; }
+
+/* Three summary tiles: two side by side, the third spans the full width on phones */
+@media (max-width: 699px) { .tiles3 .tile:last-child { grid-column: 1 / -1; } }
+
+/* =====================================================================
+   ACCENTS (kept from the style pack): tile icons, section bars, Manage button.
+   Don't like them? Delete this whole comment and everything below it
+   (it runs to the very end of the file) and the app goes back to plain.
+   ===================================================================== */
+
+/* The three summary tiles: a coloured top edge and a little icon each */
+.tile { position: relative; overflow: hidden; padding-top: 20px; }
+.tile::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--tile, var(--acc)); }
+.tile::after {
+  position: absolute; right: 14px; top: 16px; width: 20px; height: 1px; border-radius: 50%;
+  display: grid; place-items: center; font: 700 17px Manrope, sans-serif;
+  color: var(--tile, var(--acc)); background: var(--tileBg, #E6F0EA);
+}
+.tiles3 .tile:nth-child(1) { --tile: #2F6B55; --tileBg: #E6F0EA; }
+.tiles3 .tile:nth-child(2) { --tile: #B7791F; --tileBg: #F8EBCF; }
+.tiles3 .tile:nth-child(3) { --tile: #4F6D8F; --tileBg: #E3EAF3; }
+.tiles3 .tile:nth-child(1)::after { content: "↗"; }
+.tiles3 .tile:nth-child(2)::after { content: "↘"; }
+.tiles3 .tile:nth-child(3)::after { content: "⇄"; }
+
+/* Section headings get a small charcoal bar */
+h2 { display: flex; align-items: center; gap: 10px; }
+h2::before { content: ""; width: 6px; height: 22px; border-radius: 6px; background: #252525; }
+
+/* The Manage button */
+.fab { background: linear-gradient(135deg, #2F6B55, #3F8A6E); box-shadow: 0 10px 26px rgba(47, 107, 85, .45); }
+/* ======================== end of accents ======================== */

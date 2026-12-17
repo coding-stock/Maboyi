@@ -9,13 +9,13 @@ const EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min
 function reportRows(from, to) {
   const rows = [];
 
-  rents.forEach(r => rows.push({
+  live(rents).forEach(r => rows.push({
     date: r.date, createdAt: r.createdAt || '',
     type: t('rpRent'), property: r.property, desc: r.note || '',
     income: r.amount, expense: null
   }));
 
-  expenses.forEach(x => rows.push({
+  live(expenses).forEach(x => rows.push({
     date: x.date, createdAt: x.createdAt || '',
     type: x.category || t('rpOther'), property: x.property || t('general'), desc: x.desc || '',
     income: null, expense: x.amount

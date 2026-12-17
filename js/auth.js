@@ -185,7 +185,7 @@ async function enterApp(user) {
     try {
       await loadAll();
     } catch (e) {
-      $('#main').innerHTML = `<div class="card"><div class="empty">${t('loadError')}<br><small>${e.message || ''}</small></div></div>`;
+      $('#main').innerHTML = `<div class="card"><div class="empty">${t('loadError')}<br><small>${esc(e.message || '')}</small></div></div>`;
       return;
     }
     render();
