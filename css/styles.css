@@ -496,8 +496,8 @@ body.out .brandside { display: none !important; }
 /* The bank balance card is the same size as the "My share" card above it */
 .bankcard { padding: 19px; border-radius: 22px; }
 
-/* Three summary tiles: two side by side, the third spans the full width on phones */
-@media (max-width: 699px) { .tiles3 .tile:last-child { grid-column: 1 / -1; } }
+/* Three summary tiles on phones: Income across the full width, Expenses and Distributed side by side below it */
+@media (max-width: 699px) { .tiles3 .tile:first-child { grid-column: 1 / -1; } }
 
 /* =====================================================================
    ACCENTS (kept from the style pack): tile icons, section bars, Manage button.
@@ -507,7 +507,7 @@ body.out .brandside { display: none !important; }
 
 /* The three summary tiles: a coloured top edge and an icon each (pictures are in assets/icons/) */
 .tile { position: relative; overflow: hidden; padding-top: 30px; }
-.tile::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--tile, var(--acc)); }
+.tile::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--tile, var(--acc)); }
 .tile::after {
   content: ""; position: absolute; right: 14px; top: 14px; width: 36px; height: 36px; border-radius: 50%;
   background-color: var(--tileBg, #E6F0EA); background-repeat: no-repeat; background-position: center; background-size: 22px;
